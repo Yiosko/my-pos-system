@@ -9,8 +9,8 @@
     "dist": "npm run build && electron-builder"
   },
   "build": {
-    "appId": "com.pos.app",
-    "productName": "MiPOS",
+    "appId": "com.alphimapos.app",
+    "productName": "AlphimaPos",
     "directories": {
       "output": "dist_electron"
     },
@@ -20,7 +20,15 @@
       "package.json"
     ],
     "win": {
-      "target": "nsis"
+      "target": "nsis",
+      "icon": "blancoicon.ico"
+    },
+    "nsis": {
+      "oneClick": true,
+      "installerIcon": "blancoicon.ico",
+      "uninstallerIcon": "negroicon.ico",
+      "uninstallDisplayName": "AlphimaPos-unistaller",
+      "license": "license.md"
     }
   },
   "repository": {
@@ -28,7 +36,7 @@
     "url": "git+https://github.com/Yiosko/my-pos-system.git"
   },
   "keywords": [],
-  "author": "",
+  "author": "Yiosko",
   "license": "ISC",
   "type": "commonjs",
   "bugs": {
