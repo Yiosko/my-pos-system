@@ -1,13 +1,21 @@
-import { useState } from 'react'
-import './App.css'
+import { useTheme } from './hooks/useTheme'
+import Header from './component/Header'
+import Footer from './component/Footer'
 
 function App() {
-  const [count, setCount] = useState(0)
+    const { isDark, toggleTheme } = useTheme()
 
-  return (
-    <>
-    </>
-  )
+    return (
+        <div className="min-h-screen flex flex-col bg-gray-50 dark:bg-gray-900 transition-colors duration-200">
+            <Header isDark={isDark} toggleTheme={toggleTheme} />
+            
+            <main className="flex-1 bg-gray-100 dark:bg-gray-800 transition-colors duration-200">
+
+            </main>
+            
+            <Footer />
+        </div>
+    )
 }
 
 export default App
