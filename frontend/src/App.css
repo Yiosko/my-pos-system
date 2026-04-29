@@ -1,1 +1,18 @@
 @import "tailwindcss";
+
+:root {
+    background-color: #f4f4f4;
+}
+
+.dark {
+    background-color: #1e2939;
+    color: #f4f4f4;
+}
+
+body {
+    background-color: #d1d5dc;
+}
+
+.dark body {
+    background-color: #1e2939;
+}
