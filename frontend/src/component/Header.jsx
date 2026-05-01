@@ -1,7 +1,6 @@
 
 import { useState, useEffect } from 'react'
-import { Moon, Sun } from "phosphor-react"
-import { Bell } from "phosphor-react"
+import { GearSix, Moon, Sun } from "phosphor-react"
 
 function Header({ isDark, toggleTheme }) {
     const [time, setTime] = useState(new Date())
@@ -11,10 +10,6 @@ function Header({ isDark, toggleTheme }) {
         const timer = setInterval(() => setTime(new Date()), 1000)
         return () => clearInterval(timer)
     }, [])
-
-    const handleNotificationClick = () => {
-        setNotificationCount(0)
-    }
 
     const formatTime = (date) => {
         return date.toLocaleTimeString('es-ES', { 
@@ -43,16 +38,10 @@ function Header({ isDark, toggleTheme }) {
             >
                 <div className="flex items-center flex-1">
                     <button
-                        onClick={handleNotificationClick}
                         className="relative w-10 h-10 flex items-center justify-center transition-colors duration-200 hover:bg-gray-200 dark:hover:bg-gray-400"
                         aria-label="Notificaciones"
                     >
-                        <Bell size={22} weight={notificationCount > 0 ? "fill" : "regular"} className="text-gray-700 dark:text-gray-100" />
-                        {notificationCount > 0 && (
-                            <span className="absolute -top-1 -right-1 w-5 h-5 bg-red-500 text-white text-xs font-bold rounded-full flex items-center justify-center">
-                                {notificationCount}
-                            </span>
-                        )}
+                        <GearSix size={24} weight="regular" className="text-gray-700 dark:text-gray-100" />
                     </button>
                 </div>
 
