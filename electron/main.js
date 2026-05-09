@@ -1,21 +1,51 @@
 const { app, BrowserWindow } = require('electron');
 const path = require('path');
+const { startServer } = require('../backend/server')
+const { registroProductosIPC } = require('../backend/ipc/productos_ipc');
 
 function createWindow() {
+
+  // * RENDER BROWSER
   const win = new BrowserWindow({
+    webPreferences: {
+      preload: path.join(__dirname, 'preload.js'),
+      contextIsolation: true,
+      nodeIntegration: false
+    },
     width: 1200,
     height: 800
   });
 
-  const isDev = !app.isPackaged;
+  /*
+    ? CARGAR BACKEND
+     -- SERVER express
+     -- IPC electron
+  */
 
-  win.removeMenu() 
+  // ! Cargar server express
+  startServer(win);
+
+ // ! PRODUCTOS IPC
+  registroProductosIPC();
+
+  /*
+    ? CIERRE CARGAR BACKEND
+     -- SERVER express
+     -- IPC electron
+  */
+
+  // * PREDETERMINADO ELECTRON
+  const isDev = !app.isPackaged;
+  win.removeMenu()
 
   if (isDev) {
     win.loadURL('http://localhost:5173');
   } else {
     win.loadFile(path.join(__dirname, '../frontend/dist/index.html'));
   }
+
+  // * DEV TOOLS
+  win.webContents.openDevTools();
 }
 
 app.whenReady().then(createWindow);

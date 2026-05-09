@@ -17,6 +17,8 @@
     "files": [
       "electron/**/*",
       "frontend/dist/**/*",
+      "backend/**/*",
+      "database/**/*",
       "package.json"
     ],
     "win": {
@@ -44,7 +46,10 @@
   },
   "homepage": "https://github.com/Yiosko/my-pos-system#readme",
   "dependencies": {
-    "concurrently": "^9.2.1"
+    "better-sqlite3": "^12.9.0",
+    "concurrently": "^9.2.1",
+    "cors": "^2.8.6",
+    "express": "^5.2.1"
   },
   "devDependencies": {
     "electron": "^41.2.2",
