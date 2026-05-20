@@ -1,8 +1,11 @@
 
+import { EmptyIcon, QuestionMarkIcon } from "@phosphor-icons/react";
+import { Cards, MagnifyingGlass, Rows } from "phosphor-react";
 import { useEffect, useState } from "react";
 
 function GetProducts () {
     const [productos, setProductos] = useState([]);
+    const [ordenar, setOrdenar] = useState('list');
 
     useEffect(() => {
     window.api.getProducts().then(data => {
@@ -13,17 +16,92 @@ function GetProducts () {
     return (
         <div className="flex justify-center items-start gap-4 p-4">
             
-            <div
-                className="grid grid-cols-[repeat(10,100px)] grid-rows-[repeat(4,105px)] gap-3"
-            >
+            <div className="grid grid-cols-[repeat(10,100px)] grid-rows-[repeat(4,105px)] gap-3">
+
                 <div className="col-span-6 row-span-4 border-3 border-gray-800 dark:border-gray-100">
-                    {productos.length === 0 ? (
-    <p>No hay productos</p>
-) : (
-    productos.map(p => (
-        <div key={p.id}>{p.nombre}</div>
-    ))
-)}
+                    <div className="w-full grid grid-cols-12 gap-1 items-center h-12 bg-gray-900 dark:bg-gray-100">
+
+                        <div className="col-span-2 flex row justify-evenly h-9">
+                            
+                            <button onClick={() => setOrdenar('cards')} className={
+                                        `h-full flex items-center
+                                         justify-center w-9 border-2 border-gray-100 dark:border-gray-800
+                                       hover:bg-gray-50 hover:text-gray-800 hover:dark:bg-gray-800
+                                       hover:dark:text-gray-100 transition delay-100 ${ ordenar == 'cards' ? 'bg-gray-50 text-gray-800 dark:bg-gray-800 dark:text-gray-100' : 'text-gray-100 dark:text-gray-800'}`}>
+                                <Cards weight="fill" size={22} />
+                            </button>
+                            
+
+                            <button onClick={() => setOrdenar('list')} className={`h-full flex items-center 
+                                                justify-center w-9 border-2 border-gray-100 dark:border-gray-800
+                                              hover:bg-gray-50 hover:text-gray-800 hover:dark:bg-gray-800 
+                                              hover:dark:text-gray-100 transition delay-100 ${ ordenar == 'list' ? 'bg-gray-50 text-gray-800 dark:bg-gray-800 dark:text-gray-100' : 'text-gray-100 dark:text-gray-800'}`}>
+                                <Rows weight="fill" size={22} />
+                            </button>
+                        </div>
+
+                        <div className="flex row col-span-10 h-9 justify-end mr-2">
+                            <div onClick={() => alert('Holaaaaa')} className={`
+                                        h-full flex items-center justify-center w-9 border-2  border-gray-100 dark:border-gray-800 mr-1
+                                        text-gray-100 dark:text-gray-800
+                                `}>
+                                    <MagnifyingGlass size={22}/>
+                            </div>
+
+                            <input className="w-3/4 h-full border-2 text-gray-100 dark:text-gray-800 focus:outline-0 border-gray-100 dark:border-gray-800 " type="text" />
+                        </div>
+
+                    </div>
+
+                    <div className={`grid gap-3 p-3 ${ordenar == 'list' ? 'grid-cols-1' : 'grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5'}`}>
+                        {productos.length === 0 ? (<div className=" col-span-full row-span-full flex flex-col items-center justify-center gap-2 text-gray-500 dark:text-gray-400">
+                            <p className="text-2xl font-semibold">No hay productos</p>
+                            <EmptyIcon weight="thin" size={50}/>
+                        </div>) : (
+                            productos.map(p => (
+
+                                <div key={p.id} className={`flex p-1 bg-gray-800 dark:bg-gray-100
+                                    overflow-hidden
+                                    transition-all duration-200
+                                    hover:shadow-lg
+                                    hover:-translate-y-1 ${
+                                    ordenar == 'list' ?
+                                        'flex-row h-16' :
+                                        'flex-col h-34'}`
+                                    }>
+
+                                    <div className="aspect-square overflow-hidden">
+                                        {
+                                            p.imagen ? (
+                                                <img src={p.imagen} alt={p.nombre} className="w-full h-full object-cover" />
+                                            ) : 
+                                            (
+                                                <div className="w-full h-full flex items-center justify-center text-gray-400">
+                                                    <QuestionMarkIcon weight='bold' size={50}  />
+                                                </div>
+                                            )
+                                        }
+                                    </div>
+
+                                    <div className="flex flex-col ml-3">
+                                        <p className="text-lg font-medium truncate text-gray-100 dark:text-gray-800">
+                                            {p.nombre}
+                                        </p>
+
+                                        <p className="text-sm font-bold truncate text-gray-100 dark:text-gray-700">
+                                            {p.precio_venta ? p.precio_venta : '0.00'}
+                                        </p>
+                                    </div>
+
+                                    <div className="ml-auto flex items-end px-2 py-1 text-sm font-semibold text-gray-100 dark:text-gray-800">
+                                        {p.stock}
+                                    </div>
+
+                                </div>
+                            ))
+                        )}
+                    </div>
+
                 </div>
 
                 <div className="col-span-4 row-span-3 border-3 border-gray-800 dark:border-gray-100">
