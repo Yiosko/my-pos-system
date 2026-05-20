@@ -1,6 +1,6 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { BrowserRouter, Routes, Route } from 'react-router'
+import { HashRouter, Routes, Route } from 'react-router'
 import './index.css'
 import App from './App.jsx'
 import CreateFacture from './pages/Invoice/CreateFacture.jsx'
@@ -12,7 +12,7 @@ import IncludeBarCode from './pages/BarCode/IncludeBarCode.jsx'
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    <BrowserRouter>
+    <HashRouter>
 
       <Routes>
         <Route index element={<App />} />
@@ -30,6 +30,6 @@ createRoot(document.getElementById('root')).render(
         <Route path='/customers' element={<Clients />} />
       </Routes>
       
-    </BrowserRouter>
+    </HashRouter>
   </StrictMode>,
 )
