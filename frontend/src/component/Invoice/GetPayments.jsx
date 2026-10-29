@@ -1,0 +1,121 @@
+import { FlagPennantIcon, UserFocusIcon } from "@phosphor-icons/react";
+import {MagnifyingGlass, User, UserCircle, X} from "phosphor-react";
+import { useEffect, useState } from "react";
+
+
+function GetPayments ({CONSUMIDOR, cliente, pagos, setPagos, setCliente, valorPagar, setStep }) {
+    const [clientes, setClientes] = useState([]);
+    const [ultimo, setUltimo] = useState(null);
+    const mostrado = cliente ?? ultimo;
+
+    const elegir = (c) => {setUltimo(c); setCliente(c);}
+    const quitar = () => setCliente(null);
+
+    useEffect(() => {
+        window.api.getCustomers().then(data => {
+            setClientes(data);
+        })
+    }, [])
+    return (<div>
+        <div className="flex justify-center items-start gap-4 p-4">
+            <div className="grid grid-cols-[repeat(10,110px)] grid-rows-[repeat(5,95px)] gap-3">
+
+                <div className="relative overflow-hidden flex flex-col col-span-6 row-span-5 border-3 border-gray-800 dark:border-gray-100">
+                    {/* CUSTOMERS */}
+
+                    <div className="w-full grid grid-cols-12 gap-1 items-center h-12 bg-gray-900 dark:bg-gray-100">
+
+                        <div className="flex row col-start-6 col-span-7 h-9 justify-center mr-2">
+                            <div onClick={() => alert('Holaaaaa')} className={`
+                                        h-full flex items-center justify-center w-9 border-2  border-gray-100 dark:border-gray-800 mr-1
+                                        text-gray-100 dark:text-gray-800
+                                `}>
+                                    <MagnifyingGlass size={22}/>
+                            </div>
+
+                            <input className="w-full h-full border-2 text-gray-100 dark:text-gray-800 focus:outline-0 border-gray-100 dark:border-gray-800 " type="text" />
+                        </div>
+                    </div>
+
+                    <div className="flex-1 overflow-y-auto">
+                        {clientes.length === 0 ? (
+                            <div className="flex flex-col items-center justify-center gap-2 text-gray-500 dark:text-gray-400">
+                                <p>No hay clientes registrados</p>
+                            </div>
+                        ) 
+                        : 
+                        (
+                            <div>
+
+                            </div>
+                        )
+                        }
+                    </div>
+
+                    <button 
+                        onClick={() => {setCliente(CONSUMIDOR)}} 
+                        className="w-full grid grid-cols-12 gap-1 h-18
+                                    bg-gray-900 dark:bg-gray-100 mt-auto text-gray-100 dark:text-gray-800 items-center
+                                      text-left hover:brightness-125 transition
+                                ">
+
+                        <div className="col-span-2 flex items-center justify-center">
+                            <User size={40} className="shrink-0" />
+                        </div>
+
+                        <div className="col-start-3 col-span-9 flex flex-col justify-center">
+                            <p className="text-xl font-bold leading-tight">
+                                {CONSUMIDOR.nombre}
+                            </p>
+                            <p className="font-light">
+                                {CONSUMIDOR.tipo_doc} {CONSUMIDOR.documento}
+                            </p>
+                        </div>
+                    </button>
+
+                    <div className={`absolute inset-0 flex flex-col items-center justify-center gap-2
+                                bg-gray-900 text-gray-100 dark:bg-gray-100 dark:text-gray-900
+                                  transition-[clip-path,opacity] duration-500 ease-out
+                                  ${cliente
+                                        ? 'opacity-100 [clip-path:circle(150%_at_50%_100%)]'
+                                        : 'opacity-0 pointer-events-none [clip-path:circle(0%_at_50%_100%)]'}
+                            `}>
+                        
+                        <button onClick={quitar} title="Quitar Cliente" className="absolute top-2 right-2 p-1 ">
+                                <X size={20} weight="bold" />
+                        </button>
+
+                        <User size={64}/>
+                        <p className="text-3xl font-bold">{mostrado?.nombre}</p>
+                        <p className="font-light text-lg">{mostrado?.tipo_doc} {mostrado?.documento}</p>
+                        
+                    </div>
+                </div>
+
+                <div className="col-span-4 row-span-4 border-3 border-gray-800 dark:border-gray-100 p-4">
+                    {/* PAYMENT */}
+
+                    <button className="w-full h-14 bg-gray-900 text-gray-100 dark:bg-gray-100 dark:text-gray-900">
+                        Añadir forma de Pago
+                    </button>
+                </div>
+
+                <button onClick={() => {setStep(3)}} className="flex items-center justify-center w-full col-span-4 row-span-1 border-3
+                                                                 text-gray-100 border-gray-900 bg-gray-900
+                                                                 dark:text-gray-900  dark:border-gray-100 dark:bg-gray-100
+                                                                 hover:bg-gray-800 hover:text-gray-50 hover:dark:bg-gray-300 hover:dark:text-gray-800 transition delay-150
+                                                                 ">
+
+                    {/* NEXT */}
+
+                    <FlagPennantIcon size={50} />
+                    <span className="font-bold text-2xl">Confirmar venta</span>
+                </button>
+
+                <div></div>
+            </div>
+        </div>
+    </div>)
+}
+
+export default GetPayments;
