@@ -3,7 +3,9 @@ import { createRoot } from 'react-dom/client'
 import { HashRouter, Routes, Route } from 'react-router'
 import './index.css'
 import App from './App.jsx'
+
 import CreateFacture from './pages/Invoice/CreateFacture.jsx'
+
 import Inventory from './pages/StoreHosue/Inventory.jsx'
 import CashAccount from './pages/Account/CashAccount.jsx'
 import Sales from './pages/CashRegister/Sales.jsx'

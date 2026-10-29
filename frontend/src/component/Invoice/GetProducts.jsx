@@ -1,16 +1,16 @@
 
-import { EmptyIcon, QuestionMarkIcon } from "@phosphor-icons/react";
-import { Cards, MagnifyingGlass, Rows } from "phosphor-react";
+import { BagIcon, BasketIcon, EmptyIcon, QuestionMarkIcon } from "@phosphor-icons/react";
+import { Cards, MagnifyingGlass, Rows, ShoppingBag, Smiley, SmileyXEyes } from "phosphor-react";
 import { useEffect, useState } from "react";
 
-function GetProducts () {
+function GetProducts ({valorPagar, carrito, agregarProducto, eliminarProducto, setStep}) {
     const [productos, setProductos] = useState([]);
     const [ordenar, setOrdenar] = useState('list');
 
     useEffect(() => {
-    window.api.getProducts().then(data => {
-        setProductos(data);
-    });
+        window.api.getProducts().then(data => {
+            setProductos(data);
+        });
     }, []);
 
     return (
@@ -54,13 +54,13 @@ function GetProducts () {
                     </div>
 
                     <div className={`grid gap-3 p-3 ${ordenar == 'list' ? 'grid-cols-1' : 'grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5'}`}>
-                        {productos.length === 0 ? (<div className=" col-span-full row-span-full flex flex-col items-center justify-center gap-2 text-gray-500 dark:text-gray-400">
+                        {productos.length === 0 ? (<div className="flex flex-col items-center justify-center gap-2 text-gray-500 dark:text-gray-400">
                             <p className="text-2xl font-semibold">No hay productos</p>
-                            <EmptyIcon weight="thin" size={50}/>
+                            <SmileyXEyes weight="thin" size={50}/>
                         </div>) : (
                             productos.map(p => (
 
-                                <div key={p.id} className={`flex p-1 bg-gray-800 dark:bg-gray-100
+                                <div key={p.id} onClick={() => agregarProducto(p)} className={`flex p-1 bg-gray-800 dark:bg-gray-100
                                     overflow-hidden
                                     transition-all duration-200
                                     hover:shadow-lg
@@ -104,13 +104,87 @@ function GetProducts () {
 
                 </div>
 
-                <div className="col-span-4 row-span-3 border-3 border-gray-800 dark:border-gray-100">
+                <div className="col-span-4 row-span-3 border-3 border-gray-800 dark:border-gray-100 flex flex-col">
+                    
+                    <div className="flex-1 overflow-y-auto p-2">
+                        {Object.keys(carrito).length === 0 ? 
+                            (
+                                <div className="h-full flex flex-col items-center justify-center text-gray-500 dark:text-gray-400">
+                                    <BasketIcon size={45} weight="thin" />
+                                    <p className="text-lg font-semibold">
+                                        El carrito está vacío
+                                    </p>
+                                </div>
+                            ) 
+
+                            :
+
+                            (
+                                Object.entries(carrito).map(([idPro, producto]) => {
+                                    return(
+                                        <div className="grid grid-cols-[48px_1fr_auto] 
+                                        gap-2 items-center p-2 border-b border-gray-300 dark:border-gray-700" key={idPro}>
+
+                                            <div className="h-12 w-12 overflow-hidden">
+                                                {producto.img ? 
+                                                    (
+                                                        <img src={producto.img}
+                                                         alt={producto.nombre} className="w-full h-full object-cover"/>
+                                                    ) 
+                                                    :
+                                                    (
+                                                        <div className="w-full h-full flex items-center justify-center">
+                                                            <QuestionMarkIcon size={28} />
+                                                        </div>
+                                                    )
+                                                }
+                                            </div>
+
+                                            <div className="min-w-0">
+                                                    <p className="font-semibold truncate">
+                                                        {producto.nombre}
+                                                    </p>
+
+                                                    <p className="text-sm text-gray-500">
+                                                        ${Number(producto.precio).toFixed(2)}
+                                                        {" "}x {producto.cantidad}
+                                                    </p>
+
+                                                    <p className="font-bold">
+                                                        ${(producto.precio * producto.cantidad).toFixed(2)}
+                                                    </p>
+                                            </div>
+
+                                            <button
+                                                onClick={() => eliminarProducto(idPro)}
+                                                className="px-2 py-1 text-red-500 hover:bg-red-100 rounded"
+                                                title="Eliminar producto">
+                                                ✕
+                                            </button>
+                                        </div> 
+                                    )
+                                })
+                            )
+                        }
+                    </div>
+
+                    {/* CASH */}
+                    <div className="w-full grid grid-cols-12 gap-1 items-center h-12 bg-gray-900 dark:bg-gray-100 mt-auto">
+                        <p className="col-span-11 w-full text-2xl font-bold text-gray-100 dark:text-gray-800 ml-2">
+                            ${valorPagar.toFixed(2)}
+                        </p>
+                    </div>
 
                 </div>
 
-                <div className="col-span-4 row-span-1 border-3 border-gray-800 dark:border-gray-100">
-
-                </div>
+                <button onClick={() => {setStep(2)}} className="flex items-center justify-center w-full col-span-4 row-span-1 border-3 
+                                                                text-gray-100 border-gray-900 bg-gray-900
+                                                                dark:text-gray-100  dark:border-gray-100 
+                                                                hover:bg-gray-800 hover:text-gray-50 hover:dark:bg-gray-100 hover:dark:text-gray-800 transition delay-150
+                                                            ">
+                    <ShoppingBag size={80} />
+                    <span className="font-bold text-2xl">Continuar al pago</span>
+                </button>
             </div>
         </div>
     )
