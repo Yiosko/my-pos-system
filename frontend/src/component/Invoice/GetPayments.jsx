@@ -2,14 +2,23 @@ import { FlagPennantIcon, UserFocusIcon } from "@phosphor-icons/react";
 import {MagnifyingGlass, User, UserCircle, X} from "phosphor-react";
 import { useEffect, useState } from "react";
 
+import Modal_Pago from "./modal/Modal_Pago";
+
 
 function GetPayments ({CONSUMIDOR, cliente, pagos, setPagos, setCliente, valorPagar, setStep }) {
+    const [modalAbierta, setModalAbierta] = useState(false);
+
+    const [metodos, setMetodos] = useState([]);
+    useEffect(() => { window.api.getPayments().then(setMetodos); }, []);
+    
+
     const [clientes, setClientes] = useState([]);
     const [ultimo, setUltimo] = useState(null);
     const mostrado = cliente ?? ultimo;
 
     const elegir = (c) => {setUltimo(c); setCliente(c);}
     const quitar = () => setCliente(null);
+
 
     useEffect(() => {
         window.api.getCustomers().then(data => {
@@ -95,10 +104,20 @@ function GetPayments ({CONSUMIDOR, cliente, pagos, setPagos, setCliente, valorPa
                 <div className="col-span-4 row-span-4 border-3 border-gray-800 dark:border-gray-100 p-4">
                     {/* PAYMENT */}
 
-                    <button className="w-full h-14 bg-gray-900 text-gray-100 dark:bg-gray-100 dark:text-gray-900">
+                    <button onClick={() => setModalAbierta(true)} className="w-full h-14 bg-gray-900 text-gray-100 dark:bg-gray-100 dark:text-gray-900">
                         Añadir forma de Pago
                     </button>
                 </div>
+
+                {modalAbierta && (
+                        <Modal_Pago
+                            metodos={metodos}
+                            valorPagar={valorPagar}
+                            pagosIniciales={pagos}
+                            onGuardar={setPagos}
+                            onCerrar={() => setModalAbierta(false)}
+                        />
+                    )}
 
                 <button onClick={() => {setStep(3)}} className="flex items-center justify-center w-full col-span-4 row-span-1 border-3
                                                                  text-gray-100 border-gray-900 bg-gray-900
