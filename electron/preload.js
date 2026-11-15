@@ -7,8 +7,11 @@ contextBridge.exposeInMainWorld('api', {
     // clientes
     getCustomers: () => ipcRenderer.invoke('customers:getAll'),
 
-    //formas pago
+    // formas pago
     getPayments: () => ipcRenderer.invoke('payments:getAll'),
+
+    // ventas
+    crearVenta: (datos) => ipcRenderer.invoke('venta:crear', datos),
 
     //barcode
     onBarcode: (callback) => {

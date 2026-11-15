@@ -38,7 +38,7 @@ function Modal_Pago({ metodos, valorPagar, pagosIniciales, onGuardar, onCerrar }
     return (
         <div onClick={onCerrar} className="fixed inset-0 z-50 flex items-center justify-center bg-black/60">
             <div onClick={(e) => e.stopPropagation()}
-                 className="relative w-full max-w-4xl h-[28rem] grid grid-cols-12 border-4 border-gray-900 dark:border-gray-100 bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-gray-100">
+                 className="relative w-full max-w-4xl h-[28rem] grid grid-cols-12 border-4 border-gray-900 dark:border-gray-100 bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-gray-100 animate-modal-in">
 
                 <button onClick={onCerrar} title="Cerrar" className="absolute top-2 right-2 p-1 z-10">
                     <X size={20} weight="bold" />
