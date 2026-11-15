@@ -1,3 +1,24 @@
 @import "tailwindcss";
 
 @custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+    --animate-fade-in: fade-in 0.2s ease-out;
+    --animate-modal-in: modal-in 0.25s ease-out;
+
+    @keyframes fade-in {
+        from { opacity: 0; }
+        to   { opacity: 1; }
+    }
+    @keyframes modal-in {
+        from { opacity: 0; transform: translateY(16px) scale(0.95); }
+        to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+}
+
+@media print {
+  body * { visibility: hidden; }
+  #factura, #factura * { visibility: visible; }
+  #factura * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  #factura { position: absolute; left: 0; top: 0; width: 80mm; }
+}

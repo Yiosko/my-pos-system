@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import Modal_Pago from "./modal/Modal_Pago";
 
 
-function GetPayments ({CONSUMIDOR, cliente, pagos, setPagos, setCliente, valorPagar, setStep }) {
+function GetPayments ({CONSUMIDOR, cliente, pagos, setPagos, setCliente, valorPagar, setStep, carrito, setVenta, pagoCompleto }) {
     const [modalAbierta, setModalAbierta] = useState(false);
 
     const [metodos, setMetodos] = useState([]);
@@ -16,8 +16,38 @@ function GetPayments ({CONSUMIDOR, cliente, pagos, setPagos, setCliente, valorPa
     const [ultimo, setUltimo] = useState(null);
     const mostrado = cliente ?? ultimo;
 
+    const totalPagado = pagos.reduce((a, p) => a + p.monto, 0);
+    const faltante = Math.max(valorPagar - totalPagado, 0);
+    const hayEfectivo = pagos.some(p => p.nombre.toLowerCase() === 'efectivo');
+    const cambio = hayEfectivo ? Math.max(totalPagado - valorPagar, 0) : 0;
+
     const elegir = (c) => {setUltimo(c); setCliente(c);}
     const quitar = () => setCliente(null);
+
+    const [guardado, setGuardado] = useState(false);
+
+    const confirmar = async () => {
+        if(guardado) return;
+        setGuardado(true);
+
+        try {
+            const venta = await window.api.crearVenta({
+                clienteId: cliente?.id ?? null,
+                items: Object.values(carrito).map(({id, cantidad}) => ({id, cantidad})),
+                pago: pagos.map(p => ({id: p.metodoId, monto: p.monto}))
+            });
+
+            setVenta(venta);
+            setStep(3);
+
+        } catch (e) {
+
+            alert(e.message.replace(/^Error invoking remote method '.*?': (Error: )?/, ''));
+
+        } finally {
+            setGuardado(false);
+        }
+    }
 
 
     useEffect(() => {
@@ -101,12 +131,30 @@ function GetPayments ({CONSUMIDOR, cliente, pagos, setPagos, setCliente, valorPa
                     </div>
                 </div>
 
-                <div className="col-span-4 row-span-4 border-3 border-gray-800 dark:border-gray-100 p-4">
+                <div className="flex flex-col col-span-4 row-span-4 border-3 border-gray-800 dark:border-gray-100 p-4">
                     {/* PAYMENT */}
 
                     <button onClick={() => setModalAbierta(true)} className="w-full h-14 bg-gray-900 text-gray-100 dark:bg-gray-100 dark:text-gray-900">
-                        Añadir forma de Pago
+                         {pagos.length === 0 ? 'Añadir forma de Pago' : 'Editar forma de Pago'}
                     </button>
+
+                        <div className="flex-1 overflow-y-auto">
+                            {
+                                pagos.map( (p) => { return (
+                                    <div className="flex items-center h-20 p-2 m-2 bg-gray-900 text-gray-100 dark:bg-gray-100 dark:text-gray-900 ">
+                                        <p className="font-bold">{p.nombre}</p>
+                                        <p className="ml-auto">{p.monto}</p>
+                                    </div>
+                                )})
+                            }
+                        </div>
+
+                    <div className="p-4 text-sm flex flex-col gap-1 border-t-2 border-gray-800 dark:border-gray-100">
+                        <div className="flex justify-between"> <span>Total</span> <b>{valorPagar}</b></div>
+                        <div className="flex justify-between"> <span>Faltante</span> <b>{faltante}</b></div>
+                        <div className="flex justify-between"> <span>Cambio</span> <b>{cambio}</b></div>
+                    </div>
+
                 </div>
 
                 {modalAbierta && (
@@ -119,7 +167,7 @@ function GetPayments ({CONSUMIDOR, cliente, pagos, setPagos, setCliente, valorPa
                         />
                     )}
 
-                <button onClick={() => {setStep(3)}} className="flex items-center justify-center w-full col-span-4 row-span-1 border-3
+                <button onClick={confirmar}  className="flex items-center justify-center w-full col-span-4 row-span-1 border-3
                                                                  text-gray-100 border-gray-900 bg-gray-900
                                                                  dark:text-gray-900  dark:border-gray-100 dark:bg-gray-100
                                                                  hover:bg-gray-800 hover:text-gray-50 hover:dark:bg-gray-300 hover:dark:text-gray-800 transition delay-150
@@ -131,7 +179,6 @@ function GetPayments ({CONSUMIDOR, cliente, pagos, setPagos, setCliente, valorPa
                     <span className="font-bold text-2xl">Confirmar venta</span>
                 </button>
 
-                <div></div>
             </div>
         </div>
     </div>)

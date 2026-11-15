@@ -1,0 +1,86 @@
+const db = require('../../database/db');
+const { randomUUID } = require('crypto');
+
+const crearVenta = db.transaction(({clienteId, items, pago}) => {
+    if(!items?.length) throw new Error('El carrito esta vacio');
+
+    const getProdu = db.prepare('SELECT id, nombre, precio_venta, stock FROM productos WHERE id = ? AND deleted_at IS NULL');
+
+    const lineas = items.map(i => {
+        const p        = getProdu.get(i.id);
+        const cantidad = Math.trunc(Number(i.cantidad));
+        if(!p) throw new Error(`No se encontro el producto ${i.nombre}.`);
+        if(!(cantidad > 0)) throw new Error(`Cantidad invalida de producto ${i.nombre}.`);
+        if(p.stock < cantidad) throw new Error(`Cantidad rebasa el stock de ${i.nombre},`);
+
+        return { id: p.id, nombre: p.nombre, precio: p.precio_venta, cantidad };
+    });
+
+    const total   = lineas.reduce(( a, l )=> a + l.cantidad * l.precio, 0);
+    const getPago = db.prepare('SELECT id, nombre FROM formas_pagos WHERE id = ? AND activo = 1');
+
+    const pagosOk = pago.map(p => {
+        const f = getPago.get(p.id);
+        if(!f) throw new Error(`Es invalida la forma de pago.`);
+        if(!(Number(p.monto) > 0)) throw new Error(`El monto a pagar es invalido (${f.nombre}).`);
+
+        return { formaPagoId: f.id, nombre: f.nombre, monto: Number(p.monto) };
+    })
+
+    const pagado = pagosOk.reduce((a, p) => a + p.monto, 0);
+    const noEfectivo = pagosOk
+                        .filter(p => p.nombre.toLowerCase() !== 'efectivo')
+                            .reduce((a, p) => a + p.monto, 0);
+    
+    const esEfectivo = pagosOk.some(p => p.nombre.toLowerCase() === 'efectivo');
+
+    if (pagado < total) throw new Error('El pago no cubre el total a pagar.');
+    if (noEfectivo > total) throw new Error('Tarjeta/transferencia superan el total a pagar.');
+    const cambio = esEfectivo ? pagado - total : 0;
+
+    let cli = {id: null, nombre: 'Consumidor Final', tipo_doc: 'CC', documento: '222222222222'};
+
+    if(clienteId){
+        const c = db.prepare('SELECT id, nombre, tipo_doc, documento FROM clientes WHERE id = ?').get(clienteId);
+        if (!c) throw new Error('Cliente no encontrado');
+        cli = c;
+    }
+
+    const ventaId = randomUUID();
+    const { siguiente } = db.prepare('SELECT COALESCE(MAX(CAST(numero AS INTEGER)), 0) + 1 AS siguiente FROM ventas').get();
+    const numero = String(siguiente).padStart(6, '0');
+
+    db.prepare(`INSERT INTO ventas 
+                (id, numero, cliente_id, cliente_nombre, cliente_tipo_doc, cliente_documento, total, pagado, cambio)
+                    VALUES (?,?,?,?,?,?,?,?,?)
+                `).run(ventaId, numero, cli.id, cli.nombre, cli.tipo_doc, cli.documento, total, pagado, cambio);
+    
+    const insProd = db.prepare(`INSERT INTO venta_productos
+                                 (id, venta_id, producto_id, nombre, precio, cantidad) 
+                                    VALUES (?,?,?,?,?,?)`);
+        const bajaStock = db.prepare(`UPDATE productos SET stock = stock - ?, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND stock >= ?`);
+
+        for (const l of lineas) {
+            if (bajaStock.run(l.cantidad, l.id, l.cantidad).changes === 0)
+                throw new Error(`Stock insuficiente: ${l.nombre}`);
+            insProd.run(randomUUID(), ventaId, l.id, l.nombre, l.precio, l.cantidad);
+        }
+
+        const insPago = db.prepare('INSERT INTO venta_pagos (id, venta_id, forma_pago_id, monto) VALUES (?,?,?,?)');
+        pagosOk.forEach(p => insPago.run(randomUUID(), ventaId, p.formaPagoId, p.monto));
+
+        return ventaId;
+    })
+
+function getVenta(id) {
+    const venta = db.prepare('SELECT * FROM ventas WHERE id = ?').get(id);
+    if (!venta) return null;
+    venta.items = db.prepare('SELECT * FROM venta_productos WHERE venta_id = ?').all(id);
+    venta.pagos = db.prepare(`
+        SELECT vp.monto, fp.nombre FROM venta_pagos vp
+        JOIN formas_pagos fp ON fp.id = vp.forma_pago_id
+        WHERE vp.venta_id = ?`).all(id);
+    return venta;
+}
+
+module.exports = { crearVenta, getVenta };

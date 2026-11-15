@@ -18,7 +18,7 @@ db.pragma('foreign_keys = ON');
 // ! FORMAS DE PAGO  (corregido DEFAULT)
 db.prepare(`
   CREATE TABLE IF NOT EXISTS formas_pagos (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    id TEXT PRIMARY KEY,
     nombre TEXT NOT NULL UNIQUE,
     activo INTEGER DEFAULT 1,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
@@ -28,12 +28,37 @@ db.prepare(`
 `).run();
 
 // datos iniciales (OR IGNORE: no duplica en cada arranque)
-db.prepare(`INSERT OR IGNORE INTO formas_pagos (nombre) VALUES ('Efectivo'), ('Tarjeta'), ('Transferencia')`).run();
+const insertForma = db.prepare('INSERT OR IGNORE INTO formas_pagos (id, nombre) VALUES (?, ?)');
+
+insertForma.run('df6d13ec-62c5-41f9-9101-1490025a2f34', 'Efectivo');
+insertForma.run('a6914bd7-6330-4060-9af3-358efbb08e16', 'Tarjeta');
+insertForma.run('30fca70e-101e-4b64-b94c-ab8972e16ada', 'Transferencia');
+
+// ! PRODUCTOS
+db.prepare(`
+  CREATE TABLE IF NOT EXISTS productos (
+    id TEXT PRIMARY KEY NOT NULL,
+    nombre TEXT NOT NULL,
+    descripcion TEXT,
+    precio_compra REAL DEFAULT 0,
+    precio_venta REAL NOT NULL,
+    stock INTEGER DEFAULT 0,
+    unidad_medida TEXT,
+    codigo_barra TEXT UNIQUE,
+    imagen TEXT,
+    categoria TEXT,
+    activo INTEGER DEFAULT 1,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    deleted_at TIMESTAMP NULL DEFAULT NULL
+  )
+`).run();
+
 
 // ! CLIENTES
 db.prepare(`
   CREATE TABLE IF NOT EXISTS clientes (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    id TEXT PRIMARY KEY,
     nombre TEXT NOT NULL,
     tipo_doc TEXT,
     documento TEXT UNIQUE,
@@ -49,9 +74,9 @@ db.prepare(`
 // ! VENTAS (CABECERA)
 db.prepare(`
   CREATE TABLE IF NOT EXISTS ventas (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    id TEXT PRIMARY KEY,
     numero TEXT UNIQUE,
-    cliente_id INTEGER,                 -- NULL = Consumidor Final
+    cliente_id TEXT,                 -- NULL = Consumidor Final
     cliente_nombre TEXT NOT NULL,       -- copia al momento de vender
     cliente_tipo_doc TEXT,
     cliente_documento TEXT,
@@ -66,9 +91,9 @@ db.prepare(`
 // ! VENTA PRODUCTOS (DETALLE)
 db.prepare(`
   CREATE TABLE IF NOT EXISTS venta_productos (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    venta_id INTEGER NOT NULL,
-    producto_id INTEGER NOT NULL,
+    id TEXT PRIMARY KEY, 
+    venta_id TEXT NOT NULL,
+    producto_id TEXT NOT NULL,
     nombre TEXT NOT NULL,               -- copia del nombre
     precio REAL NOT NULL,               -- copia del precio
     cantidad INTEGER NOT NULL,
@@ -80,9 +105,9 @@ db.prepare(`
 // ! VENTA PAGOS (DETALLE)
 db.prepare(`
   CREATE TABLE IF NOT EXISTS venta_pagos (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    venta_id INTEGER NOT NULL,
-    forma_pago_id INTEGER NOT NULL,
+    id TEXT PRIMARY KEY,
+    venta_id TEXT NOT NULL,
+    forma_pago_id TEXT NOT NULL,
     monto REAL NOT NULL,
     FOREIGN KEY (venta_id) REFERENCES ventas(id),
     FOREIGN KEY (forma_pago_id) REFERENCES formas_pagos(id)
