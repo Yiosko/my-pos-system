@@ -1,0 +1,105 @@
+import { X } from "phosphor-react";
+import { useState } from "react";
+
+
+const VACIO = { nombre:'', descripcion:'', precio_compra:'', precio_venta:'', stock:'',
+                unidad_medida:'', codigo_barra:'', categoria:'', imagen:'' };
+
+const Campo = ({ label, children, className = '' }) => {
+    return (
+        <label className={`flex flex-col gap-1 text-sm font-semibold ${ className }`}>
+            { label }{ children }
+        </label>
+    )
+}
+
+const input = 'h-10 px-2 border-2 border-gray-900 dark:border-gray-100 bg-transparent font-normal focus:outline-0';
+
+function Modal_Producto ({producto, onGuardar, onCerrar}) {
+    const editado = !!producto;
+    const [f, setF] = useState(producto ? { ...VACIO, ...producto } : VACIO);
+    const [guardando, setGuardando] = useState(false);
+    
+
+    const set = (k) => (e) => setF(prev => ({ ...prev, [k]: e.target.value }));
+
+    const guardarImag = (e) => {
+        const file = e.target.files[0];
+        if(!file) return;
+        if(file.size > 500 * 1024) return alert('imagen debe pesar 500 KB');
+        const r = new FileReader();
+
+        r.onload = () => setF(prev => ({...prev, imagen: r.result}));
+        r.readAsDataURL(file);
+    }
+
+    const guardarProd = async () => {
+        if(guardando) return;
+        setGuardando(true);
+
+        try {
+            const res = editado
+                ? await window.api.updateProduct(producto.id, f)
+                : await window.api.createProduct(f);
+            onGuardar(res);
+            onCerrar();
+        } catch(e) {
+            alert(e.message.replace(/^Error invoking remote method '.*?': (Error: )?/, ''));
+        } finally {
+            setGuardando(false);
+        }
+    }
+
+    const eliminarProd = async () => {
+        if(!confirm(`¿Eliminar "${producto.nombre}"?`)) return;
+        await window.api.deleteProduct(producto.id);
+        onGuardar(null);
+        onCerrar();
+    }
+
+    return(
+        <div onClick={onCerrar} className="fixed inset-0 z-50 flex items-center justify-center bg-black/60">
+            <div onClick={(e) => e.stopPropagation()}
+                className="relative w-full max-w-4xl max-h-[90vh] overflow-y-auto grid grid-cols-12 border-4 border-gray-900 dark:border-gray-100 bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-gray-100 animate-modal-in">
+                    
+                    <div className="col-span-12 flex flex-row w-full items-center justify-center h-12 px-4 bg-gray-900 text-gray-100 dark:bg-gray-100 dark:text-gray-900">
+                        <h2 className="font-bold text-lg">{editado ? 'Editar Producto' : 'Crear Producto'}</h2>
+
+                        <button className="ml-auto" onClick={onCerrar}><X size={22} weight="bold" /></button>
+                    </div>
+
+                    <div className="grid col-span-12 grid-cols-12 gap-4 p-4">
+                    {/* imagen */}
+                        <div className="col-span-3 flex flex-col gap-2">
+                            <div className="aspect-square border-2 border-gray-900 dark:border-gray-100 overflow-hidden flex items-center justify-center">
+                                {f.imagen ? <img src={f.imagen} className="w-full h-full object-cover" /> : <span className="text-sm">Sin imagen</span>}
+                            </div>
+                            <input type="file" accept="image/*" onChange={guardarImag} className="text-xs" />
+                            {f.imagen && <button onClick={() => setF(p => ({ ...p, imagen: '' }))} className="text-xs underline text-left">Quitar imagen</button>}
+                        </div>
+
+                        <div className="col-span-9 grid grid-cols-2 gap-3">
+                            <Campo label="Nombre *" className="col-span-2"><input className={input} value={f.nombre} onChange={set('nombre')} /></Campo>
+                            <Campo label="Precio de venta *"><input className={input} type="number" min="0" step="any" value={f.precio_venta} onChange={set('precio_venta')} /></Campo>
+                            <Campo label="Precio de compra"><input className={input} type="number" min="0" step="any" value={f.precio_compra} onChange={set('precio_compra')} /></Campo>
+                            <Campo label="Stock"><input className={input} type="number" min="0" step="1" value={f.stock} onChange={set('stock')} /></Campo>
+                            <Campo label="Unidad de medida"><input className={input} value={f.unidad_medida} onChange={set('unidad_medida')} placeholder="und, kg, lt..." /></Campo>
+                            <Campo label="Código de barras"><input className={input} value={f.codigo_barra} onChange={set('codigo_barra')} /></Campo>
+                            <Campo label="Categoría"><input className={input} value={f.categoria} onChange={set('categoria')} /></Campo>
+                            <Campo label="Descripción" className="col-span-2"><textarea className={`${input} h-20 py-1`} value={f.descripcion} onChange={set('descripcion')} /></Campo>
+                        </div>
+                    </div>
+
+                    <div className="col-span-12 flex gap-3 p-4 border-t-2 border-gray-900 dark:border-gray-100">
+                        {editado && <button onClick={eliminarProd} className="px-4 h-11 font-bold border-2 border-red-600 text-red-600 hover:bg-red-600 hover:text-white transition">Eliminar</button>}
+                        <button onClick={onCerrar} className="ml-auto px-6 h-11 font-bold border-2 border-gray-900 dark:border-gray-100">Cancelar</button>
+                        <button onClick={guardarProd} disabled={guardando} className="px-6 h-11 font-bold bg-gray-900 text-gray-100 dark:bg-gray-100 dark:text-gray-900 disabled:opacity-50">
+                            {editado ? 'Guardar cambios' : 'Crear'}
+                        </button>
+                    </div>
+            </div>
+        </div>
+    )
+}
+
+export default Modal_Producto;

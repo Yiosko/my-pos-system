@@ -3,7 +3,9 @@ const { contextBridge, ipcRenderer } = require('electron');
 contextBridge.exposeInMainWorld('api', {
     // productos
     getProducts: () => ipcRenderer.invoke('product:getAll'),
-
+    updateProduct: (id, data) => ipcRenderer.invoke('products:update', id, data),
+    deleteProduct: (id) => ipcRenderer.invoke('products:delete', id),
+    createProduct: (data) => ipcRenderer.invoke('products:create', data),
     // clientes
     getCustomers: () => ipcRenderer.invoke('customers:getAll'),
 
