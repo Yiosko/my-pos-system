@@ -83,4 +83,15 @@ function getVenta(id) {
     return venta;
 }
 
-module.exports = { crearVenta, getVenta };
+function getInvoices({ desde, hasta } = {}) {
+    return db.prepare(`
+        SELECT id, numero, cliente_nombre, total, pagado, cambio, created_at
+        FROM ventas
+        WHERE (? IS NULL OR created_at >= ?)
+          AND (? IS NULL OR created_at <= ?)
+        ORDER BY created_at DESC
+        LIMIT 500
+    `).all(desde ?? null, desde ?? null, hasta ?? null, hasta ?? null);
+}
+
+module.exports = { crearVenta, getVenta, getInvoices };

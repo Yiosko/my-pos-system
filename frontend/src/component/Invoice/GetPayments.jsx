@@ -76,19 +76,25 @@ function GetPayments ({CONSUMIDOR, cliente, pagos, setPagos, setCliente, valorPa
                         </div>
                     </div>
 
-                    <div className="flex-1 overflow-y-auto">
+                    <div className="flex-1 min-h-0 overflow-y-auto">
                         {clientes.length === 0 ? (
-                            <div className="flex flex-col items-center justify-center gap-2 text-gray-500 dark:text-gray-400">
+                            <div className="h-full flex items-center justify-center text-gray-500 dark:text-gray-400">
                                 <p>No hay clientes registrados</p>
                             </div>
-                        ) 
-                        : 
-                        (
-                            <div>
-
+                        ) : (
+                            <div className="p-2 flex flex-col gap-2">
+                                {clientes.map(c => (
+                                    <button key={c.id} onClick={() => elegir(c)}
+                                        className="flex items-center gap-3 p-2 text-left bg-gray-900 text-gray-100 dark:bg-gray-100 dark:text-gray-900 hover:brightness-125 transition">
+                                        <User size={32} className="shrink-0" />
+                                        <div className="min-w-0">
+                                            <p className="font-semibold truncate">{c.nombre}</p>
+                                            <p className="text-sm opacity-70">{c.tipo_doc} {c.documento}</p>
+                                        </div>
+                                    </button>
+                                ))}
                             </div>
-                        )
-                        }
+                        )}
                     </div>
 
                     <button 

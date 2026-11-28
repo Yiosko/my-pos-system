@@ -2,6 +2,8 @@ import { useTheme } from "../../hooks/useTheme";
 import Footer from "../../component/Footer";
 import HeaderS from "../../component/Standar/HeaderS";
 
+import GetCustomers from "../../component/Customers/GetCustomers";
+
 function Clients () {
     const { isDark, toggleTheme } = useTheme()
     return (
@@ -10,6 +12,8 @@ function Clients () {
             <HeaderS isDark={isDark} toggleTheme={toggleTheme}  />
                 <main className="flex-1 bg-gray-100 dark:bg-gray-800 content-center transition-colors duration-200">
 
+                    <GetCustomers />
+                    
                 </main>
             <Footer />
         </div>
