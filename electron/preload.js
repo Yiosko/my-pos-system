@@ -8,12 +8,17 @@ contextBridge.exposeInMainWorld('api', {
     createProduct: (data) => ipcRenderer.invoke('products:create', data),
     // clientes
     getCustomers: () => ipcRenderer.invoke('customers:getAll'),
+    createCustomer: (data) => ipcRenderer.invoke('customers:create', data),
+    updateCustomer: (id, data) => ipcRenderer.invoke('customers:update', id, data),
+    deleteCustomer: (id) => ipcRenderer.invoke('customers:delete', id),
 
     // formas pago
     getPayments: () => ipcRenderer.invoke('payments:getAll'),
 
     // ventas
     crearVenta: (datos) => ipcRenderer.invoke('venta:crear', datos),
+    getInvoices: (datos) => ipcRenderer.invoke('invoices:getAll', datos),
+    getInvoice: (id) => ipcRenderer.invoke('venta:get', id),
 
     //barcode
     onBarcode: (callback) => {
