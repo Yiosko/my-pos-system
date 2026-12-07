@@ -1,10 +1,12 @@
 
 import { useState, useEffect } from 'react'
 import { GearSix, Moon, Sun } from "phosphor-react"
+import { useNavigate } from 'react-router'
 
 function Header({ isDark, toggleTheme }) {
     const [time, setTime] = useState(new Date())
     const [notificationCount, setNotificationCount] = useState(0)
+    const navegation = useNavigate();
 
     useEffect(() => {
         const timer = setInterval(() => setTime(new Date()), 1000)
@@ -38,6 +40,7 @@ function Header({ isDark, toggleTheme }) {
             >
                 <div className="flex items-center flex-1">
                     <button
+                        onClick={() => navegation('/configuration')}
                         className="relative w-10 h-10 flex items-center justify-center transition-colors duration-200 hover:bg-gray-200 dark:hover:bg-gray-400"
                         aria-label="Notificaciones"
                     >

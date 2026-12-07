@@ -83,10 +83,17 @@ db.prepare(`
     total REAL NOT NULL,
     pagado REAL NOT NULL,
     cambio REAL DEFAULT 0,
+    turno_id TEXT,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (cliente_id) REFERENCES clientes(id)
+    FOREIGN KEY (cliente_id) REFERENCES clientes(id),
+    FOREIGN KEY (turno_id)   REFERENCES turnos(id)
   )
 `).run();
+
+const colsVentas = db.prepare('PRAGMA table_info(ventas)').all().map(c => c.name);
+if (!colsVentas.includes('turno_id')) {
+    db.prepare('ALTER TABLE ventas ADD COLUMN turno_id TEXT REFERENCES turnos(id)').run();
+}
 
 // ! VENTA PRODUCTOS (DETALLE)
 db.prepare(`
@@ -113,5 +120,22 @@ db.prepare(`
     FOREIGN KEY (forma_pago_id) REFERENCES formas_pagos(id)
   )
 `).run();
+
+// ! TURNOS (CAJA)
+db.prepare(`
+  CREATE TABLE IF NOT EXISTS turnos (
+    id TEXT PRIMARY KEY NOT NULL,
+    monto_apertura REAL NOT NULL DEFAULT 0,
+    abierto_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    cerrado_at DATETIME NULL,
+    efectivo_esperado REAL,
+    efectivo_contado  REAL,
+    diferencia        REAL,
+    notas TEXT
+  )
+`).run();
+
+db.prepare(`CREATE UNIQUE INDEX IF NOT EXISTS un_turno_abierto
+            ON turnos((1)) WHERE cerrado_at IS NULL`).run();
 
 module.exports = db;

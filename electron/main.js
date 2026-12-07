@@ -5,7 +5,7 @@ const { registroProductosIPC } = require('../backend/ipc/productos_ipc');
 const { registroClientesIPC } = require('../backend/ipc/clientes_ipc');
 const { registroFormaPagoIPC } = require('../backend/ipc/formapago_ipc');
 const { registroVentasIPC } = require('../backend/ipc/ventas_ipc');
-
+const { registroTurnosIPC } = require('../backend/ipc/turnos_ipc');
 
 function createWindow() {
 
@@ -34,6 +34,7 @@ function createWindow() {
   registroClientesIPC();
   registroFormaPagoIPC();
   registroVentasIPC();
+  registroTurnosIPC();
 
   /*
     ? CIERRE CARGAR BACKEND

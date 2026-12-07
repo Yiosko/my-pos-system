@@ -12,6 +12,13 @@ contextBridge.exposeInMainWorld('api', {
     updateCustomer: (id, data) => ipcRenderer.invoke('customers:update', id, data),
     deleteCustomer: (id) => ipcRenderer.invoke('customers:delete', id),
 
+    // turnos
+    getTurno:    ()      => ipcRenderer.invoke('turno:get'),
+    abrirTurno:  (datos) => ipcRenderer.invoke('turno:abrir', datos),
+    cerrarTurno: (datos) => ipcRenderer.invoke('turno:cerrar', datos),
+    getTurnoById: (id) => ipcRenderer.invoke('turno:getById', id),
+    getTurnoAll: (datos) => ipcRenderer.invoke('turno:getAll', datos),
+
     // formas pago
     getPayments: () => ipcRenderer.invoke('payments:getAll'),
 

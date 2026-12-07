@@ -1,8 +1,12 @@
 const db = require('../../database/db');
 const { randomUUID } = require('crypto');
+const { turnoAbierto } = require('./turno_controller');
 
 const crearVenta = db.transaction(({clienteId, items, pago}) => {
     if(!items?.length) throw new Error('El carrito esta vacio');
+
+    const turno = turnoAbierto();
+    if(!turno) throw new Error ('Debes Tener turno abierto para realizar ventas.');
 
     const getProdu = db.prepare('SELECT id, nombre, precio_venta, stock FROM productos WHERE id = ? AND deleted_at IS NULL');
 
@@ -51,9 +55,9 @@ const crearVenta = db.transaction(({clienteId, items, pago}) => {
     const numero = String(siguiente).padStart(6, '0');
 
     db.prepare(`INSERT INTO ventas 
-                (id, numero, cliente_id, cliente_nombre, cliente_tipo_doc, cliente_documento, total, pagado, cambio)
-                    VALUES (?,?,?,?,?,?,?,?,?)
-                `).run(ventaId, numero, cli.id, cli.nombre, cli.tipo_doc, cli.documento, total, pagado, cambio);
+                (id, numero, cliente_id, cliente_nombre, cliente_tipo_doc, cliente_documento, total, pagado, cambio, turno_id)
+                    VALUES (?,?,?,?,?,?,?,?,?,?)
+                `).run(ventaId, numero, cli.id, cli.nombre, cli.tipo_doc, cli.documento, total, pagado, cambio, turno.id);
     
     const insProd = db.prepare(`INSERT INTO venta_productos
                                  (id, venta_id, producto_id, nombre, precio, cantidad) 
