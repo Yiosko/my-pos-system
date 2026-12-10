@@ -1,3 +1,5 @@
+import { useConfig } from "../../../hooks/useConfigEmpresa";
+
 const COP = new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 });
 const fecha = (s) => new Date(s.replace(' ', 'T') + 'Z');
 
@@ -10,7 +12,11 @@ const Barras    = () => <p className="overflow-hidden whitespace-nowrap">{'_'.re
 const Espacio = ({ n = 1 }) => <div style={{ height: `${n}em` }} />;
 
 function Voucher({ venta }) {
+    const c = useConfig();
     const f = fecha(venta.created_at);
+    
+    if (!c) return null;
+
     return (
         <div id="factura" className="w-80 p-2 bg-white text-black text-[15px] leading-tight font-mono">
             <Estrellas />
@@ -20,10 +26,12 @@ function Voucher({ venta }) {
             <Barra>DATOS DEL VENDEDOR</Barra>
             <Espacio />
             <div className="text-center">
-                <p>NOMBRE DEL NEGOCIO</p>
-                <p>NIT 000.000.000-0</p>
-                <p>correo@negocio.com</p>
-                <p>Calle: DIRECCIÓN</p>
+                <p>{c.negocio_nombre}</p>
+                {c.negocio_razon_social && <p>{c.negocio_razon_social}</p>}
+                {c.negocio_nit && <p>NIT {c.negocio_nit}</p>}
+                {c.negocio_correo && <p>{c.negocio_correo}</p>}
+                {c.negocio_direccion && <p>{c.negocio_direccion}{c.negocio_ciudad && ` - ${c.negocio_ciudad}`}</p>}
+                {c.negocio_telefono && <p>Tel: {c.negocio_telefono}</p>}
             </div>
             <Barras />
 
@@ -65,7 +73,7 @@ function Voucher({ venta }) {
 
             <Barras />
             <Espacio />
-            <p className="text-center mt-2">¡Gracias por su compra!</p>
+            <p className="text-center mt-2">{c.ticket_mensaje}</p>
         </div>
     );
 }

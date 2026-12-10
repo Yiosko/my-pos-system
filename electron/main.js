@@ -1,10 +1,13 @@
 const { app, BrowserWindow } = require('electron');
 const path = require('path');
 const { startServer } = require('../backend/server')
+
 const { registroProductosIPC } = require('../backend/ipc/productos_ipc');
 const { registroClientesIPC } = require('../backend/ipc/clientes_ipc');
 const { registroFormaPagoIPC } = require('../backend/ipc/formapago_ipc');
 const { registroVentasIPC } = require('../backend/ipc/ventas_ipc');
+const { registroTurnosIPC } = require('../backend/ipc/turnos_ipc');
+const { registroConfigEmpresaIPC } = require('../backend/ipc/configEmpresa_ipc');
 
 
 function createWindow() {
@@ -34,6 +37,8 @@ function createWindow() {
   registroClientesIPC();
   registroFormaPagoIPC();
   registroVentasIPC();
+  registroTurnosIPC();
+  registroConfigEmpresaIPC();
 
   /*
     ? CIERRE CARGAR BACKEND

@@ -39,7 +39,7 @@ function Invoice ({venta, nuVenta}){
                         Nueva venta
                 </button>
                 
-                <div className=" flex justify-center col-span-2 row-span-4 row-start-1 overflow-y-auto">
+                <div className="flex justify-center items-start col-span-2 row-span-4 row-start-1 overflow-y-auto">
                     <Voucher venta={venta}/>
                 </div>      
             </div>
