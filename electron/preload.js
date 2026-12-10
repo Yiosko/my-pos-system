@@ -27,6 +27,10 @@ contextBridge.exposeInMainWorld('api', {
     getInvoices: (datos) => ipcRenderer.invoke('invoices:getAll', datos),
     getInvoice: (id) => ipcRenderer.invoke('venta:get', id),
 
+    // config empresa
+    getConfig: ()      => ipcRenderer.invoke('config:get'),
+    setConfig: (datos) => ipcRenderer.invoke('config:set', datos),
+
     //barcode
     onBarcode: (callback) => {
         ipcRenderer.on('barcode_scanner', (_, data) => {

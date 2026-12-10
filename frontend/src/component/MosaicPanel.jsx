@@ -3,6 +3,8 @@ import {
     ShoppingCart, CashRegister, ClipboardTextIcon, InvoiceIcon,
     AddressBookTabsIcon, BarcodeIcon, LockIcon
 } from "@phosphor-icons/react";
+
+import { leerFondo } from "../utils/mosaico";
 import { Link } from "react-router";
 
 const AVISO = 'Abre un turno para poder vender o registrar códigos de barras.';
@@ -30,7 +32,8 @@ function Tile({ to, className = '', bloqueado = false, children }) {
 }
 
 function MosaicPanel() {
-    const [turno, setTurno] = useState(undefined);   // undefined = cargando · null = sin turno
+    const [turno, setTurno] = useState(undefined);
+    const [fondo] = useState(leerFondo);
 
     useEffect(() => {
         window.api.getTurno()
@@ -38,39 +41,39 @@ function MosaicPanel() {
             .catch(() => setTurno(null));
     }, []);
 
-    const sinTurno = turno === null;   // solo bloquea cuando SABE que no hay turno (evita parpadeo al cargar)
+    const sinTurno = turno === null;
 
     return (
         <div className="flex justify-center items-center">
             <div className="grid grid-cols-[repeat(10,70px)] grid-rows-[repeat(6,70px)] gap-3">
 
                 <Tile to="/create-invoice" bloqueado={sinTurno}
-                      className="col-span-4 row-span-6 flex items-end">
+                      className="col-span-4 row-span-6 flex items-end bg-gray-50 dark:bg-gray-800">
                     <ShoppingCart className="p-4" weight="thin" size={180} />
                 </Tile>
 
                 <Tile to="/storehouse"
-                      className="col-span-4 row-span-3 flex items-end">
+                      className="col-span-4 row-span-3 flex items-end bg-gray-50 dark:bg-gray-800">
                     <ClipboardTextIcon className="p-4" weight="thin" size={140} />
                 </Tile>
 
                 <Tile to="/account"
-                      className="col-span-2 row-span-2 flex items-center justify-center">
+                      className="col-span-2 row-span-2 flex items-center justify-center bg-gray-50 dark:bg-gray-800">
                     <InvoiceIcon weight="thin" size={80} />
                 </Tile>
 
                 <Tile to="/cash-register"
-                      className="col-span-4 row-span-3 flex items-end">
+                      className="col-span-4 row-span-3 flex items-end bg-gray-50 dark:bg-gray-800">
                     <CashRegister className="p-4" weight="thin" size={140} />
                 </Tile>
 
                 <Tile to="/bar-code" bloqueado={sinTurno}
-                      className="col-span-2 row-span-2 col-start-9 row-start-3 flex items-center justify-center">
+                      className="col-span-2 row-span-2 col-start-9 row-start-3 flex items-center justify-center bg-gray-50 dark:bg-gray-800">
                     <BarcodeIcon weight="thin" size={80} />
                 </Tile>
 
                 <Tile to="/customers"
-                      className="col-span-2 row-span-2 col-start-9 row-start-5 flex items-center justify-center">
+                      className="col-span-2 row-span-2 col-start-9 row-start-5 flex items-center justify-center bg-gray-50 dark:bg-gray-800">
                     <AddressBookTabsIcon weight="thin" size={80} />
                 </Tile>
 

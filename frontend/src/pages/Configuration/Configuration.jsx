@@ -1,7 +1,11 @@
 import { useState } from "react";
 import { useNavigate } from "react-router";
 import { CaretLeft, CaretDown, PaintBrush, Monitor, Info, Storefront, Printer } from "phosphor-react";
+
 import Temas from "../../component/Configuration/Temas";
+import Imagen from "../../component/Configuration/Imagen";
+import Resolucion from "../../component/Configuration/Resolucion";
+import Negocio from "../../component/Configuration/Negocio";
 
 const SECCIONES = [
     { titulo: 'General', items: [
@@ -9,9 +13,7 @@ const SECCIONES = [
             { id: 'temas',      label: 'Temas' },
             { id: 'resolucion', label: 'Resolución' },
             { id: 'imagen',     label: 'Imagen' },
-        ]},
-        { id: 'pantalla', label: 'Pantalla', icono: Monitor },   // sin hijos: abre su panel directo
-        { id: 'software', label: 'Software', icono: Info },
+        ]}
     ]},
     { titulo: 'Negocio', items: [
         { id: 'negocio', label: 'Datos del negocio',  icono: Storefront },
@@ -21,10 +23,9 @@ const SECCIONES = [
 
 const PANELES = {
     temas: Temas,
-    // resolucion: Resolucion,
-    // imagen: Imagen,
-    // pantalla: Pantalla,
-    // software: Software,
+    resolucion: Resolucion,
+    imagen: Imagen,
+    negocio: Negocio,
 };
 
 function Configuration() {

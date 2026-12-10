@@ -15,6 +15,11 @@ import Clients from './pages/Customers/Clients.jsx'
 import IncludeBarCode from './pages/BarCode/IncludeBarCode.jsx'
 
 import RequiereTurno from './component/RequiereTurno.jsx'
+import { aplicarPaleta, leerPaleta } from './utils/paleta.js'
+import { aplicarApariencia } from './utils/apariencia'
+
+aplicarPaleta(leerPaleta);
+aplicarApariencia();
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

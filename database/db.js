@@ -138,4 +138,13 @@ db.prepare(`
 db.prepare(`CREATE UNIQUE INDEX IF NOT EXISTS un_turno_abierto
             ON turnos((1)) WHERE cerrado_at IS NULL`).run();
 
+// ! CONFIG
+db.prepare(`
+  CREATE TABLE IF NOT EXISTS config_empresa (
+    clave TEXT PRIMARY KEY NOT NULL,
+    valor TEXT,
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+  )
+`).run();
+
 module.exports = db;
