@@ -1,5 +1,6 @@
 const { app, BrowserWindow } = require('electron');
 const path = require('path');
+const { autoUpdater } = require('electron-updater');
 const { startServer } = require('../backend/server')
 
 const { registroProductosIPC } = require('../backend/ipc/productos_ipc');
@@ -8,6 +9,9 @@ const { registroFormaPagoIPC } = require('../backend/ipc/formapago_ipc');
 const { registroVentasIPC } = require('../backend/ipc/ventas_ipc');
 const { registroTurnosIPC } = require('../backend/ipc/turnos_ipc');
 const { registroConfigEmpresaIPC } = require('../backend/ipc/configEmpresa_ipc');
+const { registroRespaldoIPC } = require('../backend/ipc/respaldo_ipc');
+
+const { autoRespaldo } = require('../backend/controller/respaldo_controller');
 
 
 function createWindow() {
@@ -39,6 +43,7 @@ function createWindow() {
   registroVentasIPC();
   registroTurnosIPC();
   registroConfigEmpresaIPC();
+  registroRespaldoIPC();
 
   /*
     ? CIERRE CARGAR BACKEND
@@ -60,4 +65,12 @@ function createWindow() {
   if (!app.isPackaged) win.webContents.openDevTools();
 }
 
-app.whenReady().then(createWindow);
+app.whenReady().then(() => {
+  createWindow();
+  autoRespaldo();
+
+  if (app.isPackaged) {
+      autoUpdater.checkForUpdatesAndNotify().catch(e => console.error('Actualización:', e.message));
+  }
+
+});
