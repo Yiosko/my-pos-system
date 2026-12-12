@@ -1,5 +1,5 @@
 const { ipcMain } = require("electron");
-const { getProducts, createProduct, updateProduct, deleteProduct } = require('../controller/productos_controller');
+const { getProducts, createProduct, updateProduct, deleteProduct, getProductsPage, getProductByBarcode } = require('../controller/productos_controller');
 
 const registroProductosIPC = () => {
     ipcMain.handle('product:getAll', () => {
@@ -16,6 +16,14 @@ const registroProductosIPC = () => {
 
     ipcMain.handle('products:delete', (event, id) => {
         return deleteProduct(id);
+    })
+
+    ipcMain.handle('products:page', (event, opts) => {
+        return getProductsPage(opts);
+    })
+
+    ipcMain.handle('products:byBarCode', (event, code) => {
+        return getProductByBarcode(code);
     })
 }
 

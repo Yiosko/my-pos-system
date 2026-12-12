@@ -1,6 +1,17 @@
 const db = require('../../database/db');
 const { randomUUID } = require('crypto');
 
+const { paginar } = require('../utils/paginar');
+
+function getProductsPage({ q, pagina, porPagina } = {}) {
+    return paginar({ tabla: 'productos', columnas: ['nombre', 'codigo_barra', 'categoria'], orden: 'nombre', q, pagina, porPagina });
+}
+
+function getProductByBarcode(codigo) {
+    return db.prepare('SELECT * FROM productos WHERE codigo_barra = ? AND deleted_at IS NULL')
+             .get(String(codigo ?? '').trim()) ?? null;
+}
+
 function getProducts (){
     return db.prepare('SELECT * FROM productos').all();
 }
@@ -74,4 +85,4 @@ function deleteProduct(id) {
         return true;
 }
 
-module.exports = { getProducts, createProduct, updateProduct, deleteProduct }
+module.exports = { getProducts, createProduct, updateProduct, deleteProduct, getProductsPage, getProductByBarcode }

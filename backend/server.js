@@ -22,8 +22,8 @@ function startServer(win) {
     res.json({ ok: true, codigo });
   });
 
-  app.listen(2812, '0.0.0.0', () => {
-    console.log('Servidor escuchando en http://0.0.0.0:2812');
+  app.listen(2812, '127.0.0.1', () => {
+    console.log('Servidor escuchando en http://127.0.0.1:2812');
   });
 }
 

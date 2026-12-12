@@ -51,17 +51,17 @@ function Footer() {
     }, [])
 
     const getBatteryColor = () => {
-        if (batteryLevel === null) return 'text-gray-500 animate-pulse'
-        if (batteryLevel <= 20) return 'text-red-500 animate-pulse'
-        if (batteryLevel <= 50) return 'text-yellow-500'
-        return 'text-green-500'
+        if (batteryLevel === null) return 'text-gray-300 animate-pulse'
+        if (batteryLevel <= 20) return 'text-gray-400 animate-pulse'
+        if (batteryLevel <= 50) return 'text-gray-600'
+        return 'text-gray-800'
     }
 
     const getMemoryColor = () => {
-        if (memoryUsage === null) return 'text-gray-500'
-        if (memoryUsage >= 80) return 'text-red-500'
-        if (memoryUsage >= 60) return 'text-yellow-500'
-        return 'text-green-500'
+        if (memoryUsage === null) return 'text-gray-400'
+        if (memoryUsage >= 80) return 'text-gray-500'
+        if (memoryUsage >= 60) return 'text-gray-600'
+        return 'text-gray-800'
     }
 
     return (
@@ -95,7 +95,7 @@ function Footer() {
                     <Cpu size={18} weight="duotone" className={getMemoryColor()} />
                     <div className="w-20 h-2 bg-gray-300 dark:bg-gray-600 rounded-full overflow-hidden">
                         <div 
-                            className={`h-full transition-all duration-500 ${memoryUsage >= 80 ? 'bg-red-500' : memoryUsage >= 60 ? 'bg-yellow-500' : 'bg-green-500'}`}
+                            className={`h-full transition-all duration-500 ${memoryUsage >= 80 ? 'bg-gray-400' : memoryUsage >= 60 ? 'bg-gray-500' : 'bg-gray-700'}`}
                             style={{ width: `${memoryUsage !== null ? memoryUsage : 0}%` }}
                         />
                     </div>
@@ -107,7 +107,7 @@ function Footer() {
                 <div className="h-8 w-px bg-gray-300 dark:bg-gray-400 mx-4" />
 
                 <div className="flex items-center gap-2 pl-6 border-l border-gray-300 dark:border-gray-400">
-                        {isOnline ? <WifiHigh size={20} weight="bold" className="text-green-500" /> : <WifiSlash size={20} weight="bold" className="text-red-500" />}
+                        {isOnline ? <WifiHigh size={20} weight="bold" className="text-gray-500" /> : <WifiSlash size={20} weight="bold" className="text-gray-700" />}
                 </div>
             </div>
         </footer>

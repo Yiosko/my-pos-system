@@ -1,16 +1,21 @@
 const { contextBridge, ipcRenderer } = require('electron');
 
 contextBridge.exposeInMainWorld('api', {
+
     // productos
     getProducts: () => ipcRenderer.invoke('product:getAll'),
     updateProduct: (id, data) => ipcRenderer.invoke('products:update', id, data),
     deleteProduct: (id) => ipcRenderer.invoke('products:delete', id),
     createProduct: (data) => ipcRenderer.invoke('products:create', data),
+    getProductsPage: (opts) => ipcRenderer.invoke('products:page', opts),
+    getProductByBarcode: (code) => ipcRenderer.invoke('products:byBarCode', code),
+
     // clientes
     getCustomers: () => ipcRenderer.invoke('customers:getAll'),
     createCustomer: (data) => ipcRenderer.invoke('customers:create', data),
     updateCustomer: (id, data) => ipcRenderer.invoke('customers:update', id, data),
     deleteCustomer: (id) => ipcRenderer.invoke('customers:delete', id),
+    getCustomersPage: (opts) => ipcRenderer.invoke('customers:page', opts),
 
     // turnos
     getTurno:    ()      => ipcRenderer.invoke('turno:get'),
