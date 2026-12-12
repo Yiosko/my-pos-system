@@ -41,6 +41,12 @@ contextBridge.exposeInMainWorld('api', {
         ipcRenderer.on('barcode_scanner', (_, data) => {
             callback(data);
         })
-    }
+    },
+
+    // respaldos
+    crearRespaldo:         () => ipcRenderer.invoke('backup:crear'),
+    restaurarRespaldo:     () => ipcRenderer.invoke('backup:restaurar'),
+    infoRespaldos:         () => ipcRenderer.invoke('backup:info'),
+    abrirCarpetaRespaldos: () => ipcRenderer.invoke('backup:abrirCarpeta'),
     
 });

@@ -1,6 +1,6 @@
 {
   "name": "AlphimaPos",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Sistema de punto de venta AlphimaPos",
   "main": "electron/main.js",
   "scripts": {
@@ -11,6 +11,14 @@
   "build": {
     "appId": "com.alphimapos.app",
     "productName": "AlphimaPos",
+    "artifactName": "AlphimaPos-Setup-${version}.${ext}",
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "Yiosko",
+        "repo": "my-pos-system"
+      }
+    ],
     "directories": {
       "output": "dist_electron"
     },
@@ -26,10 +34,10 @@
       "icon": "blancoicon.ico"
     },
     "nsis": {
-      "oneClick": true,
+      "oneClick": false,
       "installerIcon": "blancoicon.ico",
       "uninstallerIcon": "negroicon.ico",
-      "uninstallDisplayName": "AlphimaPos-unistaller",
+      "uninstallDisplayName": "AlphimaPos",
       "license": "license.md"
     }
   },
@@ -47,11 +55,12 @@
   "homepage": "https://github.com/Yiosko/my-pos-system#readme",
   "dependencies": {
     "better-sqlite3": "^12.9.0",
-    "concurrently": "^9.2.1",
     "cors": "^2.8.6",
+    "electron-updater": "^6.8.11",
     "express": "^5.2.1"
   },
   "devDependencies": {
+    "concurrently": "^10.1.0",
     "electron": "^41.2.2",
     "electron-builder": "^26.8.1"
   },
