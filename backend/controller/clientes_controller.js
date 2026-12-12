@@ -1,6 +1,12 @@
 const db = require('../../database/db');
 const { randomUUID } = require('crypto');
 
+const { paginar } = require('../utils/paginar');
+
+function getCustomersPage({ q, pagina, porPagina } = {}) {
+    return paginar({ tabla: 'clientes', columnas: ['nombre', 'documento', 'telefono', 'email'], orden: 'nombre', q, pagina, porPagina });
+}
+
 function getCustomers () {
     return db.prepare('SELECT * FROM clientes').all();
 }
@@ -64,4 +70,4 @@ function deleteCustomer(id) {
     db.prepare('UPDATE clientes SET activo = 0, deleted_at = CURRENT_TIMESTAMP WHERE id = ?').run(id);
     return true;
 }
-module.exports = { getCustomers, createCustomer, updateCustomer, deleteCustomer}
+module.exports = { getCustomers, createCustomer, updateCustomer, deleteCustomer, getCustomersPage}

@@ -3,26 +3,30 @@ import { BagIcon, BasketIcon, EmptyIcon, QuestionMarkIcon } from "@phosphor-icon
 import { Cards, MagnifyingGlass, Rows, ShoppingBag, Smiley, SmileyXEyes } from "phosphor-react";
 import { useEffect, useState } from "react";
 
+import { usePaginado } from "../../hooks/usePaginado";
+import Paginador from "../Paginador";
+import Modal_Busqueda from "../Modal_Busqueda";
+
+const listarProductos = (o) => window.api.getProductsPage(o);
+
+const COP = new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 });
+
 function GetProducts ({valorPagar, carrito, agregarProducto, eliminarProducto, setStep}) {
-    const [productos, setProductos] = useState([]);
+
     const [ordenar, setOrdenar] = useState('list');
-
-    useEffect(() => {
-        window.api.getProducts().then(data => {
-            setProductos(data);
-        });
-    }, []);
-
+    const [buscando, setBuscando] = useState(false);
+    const { filas: productos, pagina, paginas, total, setPagina, texto, setTexto } = usePaginado(listarProductos, ordenar === 'list' ? 4 : 8);
     return (
         <div className="flex justify-center items-start gap-4 p-4">
             
             <div className="grid grid-cols-[repeat(10,100px)] grid-rows-[repeat(4,105px)] gap-3">
 
-                <div className="col-span-6 row-span-4 border-3 border-gray-800 dark:border-gray-100">
-                    <div className="w-full grid grid-cols-12 gap-1 items-center h-12 bg-gray-900 dark:bg-gray-100">
+                <div className="flex flex-col overflow-hidden col-span-6 row-span-4 border-3 border-gray-800 dark:border-gray-100">
+
+                    {/* barra superior */}
+                    <div className="shrink-0 w-full grid grid-cols-12 gap-1 items-center h-12 bg-gray-900 dark:bg-gray-100">
 
                         <div className="col-span-2 flex row justify-evenly h-9">
-                            
                             <button onClick={() => setOrdenar('cards')} className={
                                         `h-full flex items-center
                                          justify-center w-9 border-2 border-gray-100 dark:border-gray-800
@@ -41,19 +45,22 @@ function GetProducts ({valorPagar, carrito, agregarProducto, eliminarProducto, s
                         </div>
 
                         <div className="flex row col-span-10 h-9 justify-end mr-2">
-                            <div onClick={() => alert('Holaaaaa')} className={`
-                                        h-full flex items-center justify-center w-9 border-2  border-gray-100 dark:border-gray-800 mr-1
-                                        text-gray-100 dark:text-gray-800
-                                `}>
-                                    <MagnifyingGlass size={22}/>
+                            <div className="flex row col-span-10 h-9 justify-end mr-2">
+                                <div onClick={() => setBuscando(true)} title="Búsqueda avanzada" className="
+                                            h-full flex items-center justify-center w-9 border-2 border-gray-100 dark:border-gray-800 mr-1
+                                            text-gray-100 dark:text-gray-800 cursor-pointer">
+                                    <MagnifyingGlass size={22} />
+                                </div>
+
+                                <input value={texto} onChange={(e) => setTexto(e.target.value)} placeholder="Filtrar..."
+                                    className="w-3/4 h-full px-2 border-2 text-gray-100 dark:text-gray-800 placeholder:text-gray-400 focus:outline-0 border-gray-100 dark:border-gray-800"
+                                    type="text" />
                             </div>
-
-                            <input className="w-3/4 h-full border-2 text-gray-100 dark:text-gray-800 focus:outline-0 border-gray-100 dark:border-gray-800 " type="text" />
                         </div>
-
                     </div>
 
-                    <div className={`grid gap-3 p-3 ${ordenar == 'list' ? 'grid-cols-1' : 'grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5'}`}>
+                    {/* lista */}
+                    <div className={`flex-1 min-h-0 overflow-y-auto content-start grid gap-3 p-3 ${ordenar == 'list' ? 'grid-cols-1' : 'grid-cols-4'}`}>
                         {productos.length === 0 ? (<div className="flex flex-col items-center justify-center gap-2 text-gray-500 dark:text-gray-400">
                             <p className="text-2xl font-semibold">No hay productos</p>
                             <SmileyXEyes weight="thin" size={50}/>
@@ -102,8 +109,9 @@ function GetProducts ({valorPagar, carrito, agregarProducto, eliminarProducto, s
                         )}
                     </div>
 
+                    {/* paginador al final de la caja */}
+                    <Paginador pagina={pagina} paginas={paginas} total={total} onCambiar={setPagina} etiqueta="productos" />
                 </div>
-
                 <div className="col-span-4 row-span-3 border-3 border-gray-800 dark:border-gray-100 flex flex-col">
                     
                     <div className="flex-1 overflow-y-auto p-2">
@@ -186,6 +194,22 @@ function GetProducts ({valorPagar, carrito, agregarProducto, eliminarProducto, s
                     <span className="font-bold text-2xl">Continuar al pago</span>
                 </button>
             </div>
+
+            {buscando && (
+                <Modal_Busqueda
+                    titulo="Buscar producto"
+                    placeholder="Nombre, código de barras o categoría"
+                    fetcher={listarProductos}
+                    cerrarAlElegir={false}               // el cajero puede agregar varios seguidos
+                    onElegir={(p) => p.stock > 0 && agregarProducto(p)}
+                    onCerrar={() => setBuscando(false)}
+                    renderFila={(p) => (<>
+                        <span className="flex-1 font-semibold truncate">{p.nombre}</span>
+                        <span className="text-sm">{p.stock > 0 ? `${COP.format(p.precio_venta)} · stock ${p.stock}` : 'Agotado'}</span>
+                    </>)}
+                    textoInicial={texto}
+                />
+            )}
         </div>
     )
 }

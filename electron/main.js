@@ -57,7 +57,7 @@ function createWindow() {
   }
 
   // * DEV TOOLS
-  win.webContents.openDevTools();
+  if (!app.isPackaged) win.webContents.openDevTools();
 }
 
 app.whenReady().then(createWindow);
