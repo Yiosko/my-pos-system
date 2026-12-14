@@ -11,6 +11,21 @@ const CAMPOS = {
     ticket_mensaje:       '¡Gracias por su compra!',
 };
 
+function bienvenidaPendiente() {
+    const hecho = db.prepare("SELECT valor FROM config_empresa WHERE clave = 'bienvenida_completada'").get();
+    if (hecho?.valor === '1') return false;
+
+    const tieneNombre = db.prepare("SELECT 1 FROM config_empresa WHERE clave = 'negocio_nombre'").get();
+    const tieneVentas = db.prepare('SELECT 1 FROM ventas LIMIT 1').get();
+    return !tieneNombre && !tieneVentas;
+}
+
+function completarBienvenida() {
+    db.prepare(`INSERT INTO config_empresa (clave, valor) VALUES ('bienvenida_completada', '1')
+                ON CONFLICT(clave) DO UPDATE SET valor = '1', updated_at = CURRENT_TIMESTAMP`).run();
+    return true;
+}
+
 function getConfig() {
     const filas = db.prepare('SELECT clave, valor FROM config_empresa').all();
     const guardado = Object.fromEntries(filas.map(f => [f.clave, f.valor ?? '']));
@@ -38,4 +53,4 @@ function setConfig(datos = {}) {
     return getConfig();
 }
 
-module.exports = { getConfig, setConfig };
+module.exports = { getConfig, setConfig, bienvenidaPendiente, completarBienvenida };
