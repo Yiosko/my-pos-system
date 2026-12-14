@@ -40,9 +40,9 @@ contextBridge.exposeInMainWorld('api', {
 
     //barcode
     onBarcode: (callback) => {
-        ipcRenderer.on('barcode_scanner', (_, data) => {
-            callback(data);
-        })
+        const handler = (_, code) => callback(code);
+        ipcRenderer.on('barcode_scanner', handler);
+        return () => ipcRenderer.removeListener('barcode_scanner', handler);
     },
 
     // respaldos

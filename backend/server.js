@@ -11,9 +11,9 @@ function startServer(win) {
   app.use(express.json());
 
   app.get('/obtenerBarcode', (req, res) => {
-    const codigo = req.query.code;
-
-    console.log('Código recibido:', codigo);
+    const codigo = String(req.query.code ?? '').trim();
+  
+    if (!codigo || codigo.length > 64) return res.status(400).json({ ok: false, error: 'Código inválido' });
 
     if (mainWindow) {
       mainWindow.webContents.send('barcode-scanned', codigo);

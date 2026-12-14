@@ -17,7 +17,6 @@ function getProducts (){
 }
 
 function limpiar (d) {
-    console.log(d);
     const nombre = String(d.nombre ?? '').trim();
     const precio_venta = Number(d.precio_venta);
     const precio_compra = Number(d.precio_compra || 0);

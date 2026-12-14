@@ -21,7 +21,7 @@ function Print_Invoice({ venta, onCerrar }) {
     }, [onCerrar]);
 
     return (
-        <div onClick={onCerrar} className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 animate-fade-in">
+        <div data-modal onClick={onCerrar} className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 animate-fade-in">
             <div onClick={(e) => e.stopPropagation()}
                  className="flex w-full max-w-3xl max-h-[70vh] border-4 border-gray-900 dark:border-gray-100 bg-gray-100 dark:bg-gray-800 text-gray-900 dark:text-gray-100 animate-modal-in">
 
