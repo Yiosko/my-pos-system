@@ -52,13 +52,17 @@ function Modal_Producto ({producto, onGuardar, onCerrar}) {
 
     const eliminarProd = async () => {
         if(!confirm(`¿Eliminar "${producto.nombre}"?`)) return;
-        await window.api.deleteProduct(producto.id);
-        onGuardar(null);
-        onCerrar();
+        try {
+
+            await window.api.deleteProduct(producto.id);
+            onGuardar(null);
+            onCerrar();
+
+        } catch (e) { alert(msgError(e)); }
     }
 
     return(
-        <div onClick={onCerrar} className="fixed inset-0 z-50 flex items-center justify-center bg-black/60">
+        <div data-modal className="fixed inset-0 z-50 flex items-center justify-center bg-black/60">
             <div onClick={(e) => e.stopPropagation()}
                 className="relative w-full max-w-4xl max-h-[90vh] overflow-y-auto grid grid-cols-12 border-4 border-gray-900 dark:border-gray-100 bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-gray-100 animate-modal-in">
                     
@@ -84,7 +88,7 @@ function Modal_Producto ({producto, onGuardar, onCerrar}) {
                             <Campo label="Precio de compra"><input className={input} type="number" min="0" step="any" value={f.precio_compra} onChange={set('precio_compra')} /></Campo>
                             <Campo label="Stock"><input className={input} type="number" min="0" step="1" value={f.stock} onChange={set('stock')} /></Campo>
                             <Campo label="Unidad de medida"><input className={input} value={f.unidad_medida} onChange={set('unidad_medida')} placeholder="und, kg, lt..." /></Campo>
-                            <Campo label="Código de barras"><input className={input} value={f.codigo_barra} onChange={set('codigo_barra')} /></Campo>
+                            <Campo label="Código de barras"><input className={input} value={f.codigo_barra} onChange={set('codigo_barra')} onKeyDown={(e) => { if (e.key === 'Enter') e.preventDefault(); }}/></Campo>
                             <Campo label="Categoría"><input className={input} value={f.categoria} onChange={set('categoria')} /></Campo>
                             <Campo label="Descripción" className="col-span-2"><textarea className={`${input} h-20 py-1`} value={f.descripcion} onChange={set('descripcion')} /></Campo>
                         </div>

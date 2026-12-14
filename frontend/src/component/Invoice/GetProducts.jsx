@@ -1,11 +1,12 @@
 
-import { BagIcon, BasketIcon, EmptyIcon, QuestionMarkIcon } from "@phosphor-icons/react";
-import { Cards, MagnifyingGlass, Rows, ShoppingBag, Smiley, SmileyXEyes } from "phosphor-react";
-import { useEffect, useState } from "react";
+import { BasketIcon,  QuestionMarkIcon } from "@phosphor-icons/react";
+import { Cards, MagnifyingGlass, Rows, ShoppingBag,  SmileyXEyes } from "phosphor-react";
+import { useEffect, useState, useRef } from "react";
 
 import { usePaginado } from "../../hooks/usePaginado";
 import Paginador from "../Paginador";
 import Modal_Busqueda from "../Modal_Busqueda";
+import { useEscaner } from "../../context/EscanerContext";
 
 const listarProductos = (o) => window.api.getProductsPage(o);
 
@@ -16,6 +17,27 @@ function GetProducts ({valorPagar, carrito, agregarProducto, eliminarProducto, s
     const [ordenar, setOrdenar] = useState('list');
     const [buscando, setBuscando] = useState(false);
     const { filas: productos, pagina, paginas, total, setPagina, texto, setTexto } = usePaginado(listarProductos, ordenar === 'list' ? 4 : 8);
+
+    const { cola, vaciar, informarPaso, mostrar } = useEscaner();
+    useEffect(() => { informarPaso(1); return () => informarPaso(0); }, [informarPaso]);
+
+    const ultimaCola = useRef(null);
+    useEffect(() => {
+        if (cola.length === 0 || cola === ultimaCola.current) return;
+        ultimaCola.current = cola;
+        vaciar();
+
+        const sumas = {};
+        for (const p of cola) {
+            const k = `ped_${p.id}`;
+            const yaHay = (carrito[k]?.cantidad ?? 0) + (sumas[k] ?? 0);
+            if (yaHay + 1 > p.stock) { mostrar(false, `${p.nombre}: sin stock suficiente`); continue; }
+            sumas[k] = (sumas[k] ?? 0) + 1;
+            agregarProducto(p);
+            mostrar(true, `${p.nombre} agregado`);
+        }
+    }, [cola]);
+
     return (
         <div className="flex justify-center items-start gap-4 p-4">
             

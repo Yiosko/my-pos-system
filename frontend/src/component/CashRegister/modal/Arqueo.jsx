@@ -10,7 +10,7 @@ function Arqueo({ turno, onCerrar }) {
     const esperado = cerrado ? turno.efectivo_esperado : turno.efectivo_esperado_calc;
 
     return (
-        <div onClick={onCerrar} className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 animate-fade-in">
+        <div data-modal onClick={onCerrar} className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 animate-fade-in">
             <div onClick={(e) => e.stopPropagation()}
                  className="flex flex-col max-h-[90vh] bg-gray-100 dark:bg-gray-800 border-4 border-gray-900 dark:border-gray-100 animate-modal-in">
 

@@ -8,18 +8,17 @@ function Modal_Busqueda({ titulo, placeholder, fetcher, renderFila, onElegir, on
     const [sel, setSel] = useState(0);
 
 
-
     const elegir = (item) => { onElegir(item); if (cerrarAlElegir) onCerrar(); };
 
     const onKeyDown = (e) => {
         if (e.key === 'Escape')         onCerrar();
         else if (e.key === 'ArrowDown') { e.preventDefault(); setSel(s => Math.min(s + 1, filas.length - 1)); }
         else if (e.key === 'ArrowUp')   { e.preventDefault(); setSel(s => Math.max(s - 1, 0)); }
-        else if (e.key === 'Enter' && filas[sel]) elegir(filas[sel]);
+        else if (e.key === 'Enter' && filas[sel] && texto.trim() === q.trim() && !cargando) elegir(filas[sel]);
     };
 
     return (
-        <div onClick={onCerrar} className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 animate-fade-in">
+        <div data-modal onClick={onCerrar} className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 animate-fade-in">
             <div onClick={(e) => e.stopPropagation()} onKeyDown={onKeyDown}
                  className="flex flex-col w-full max-w-xl min-w-[80vw] max-h-[90vh] border-4 border-gray-900 dark:border-gray-100 bg-gray-100 dark:bg-gray-800 text-gray-900 dark:text-gray-100 animate-modal-in">
 
