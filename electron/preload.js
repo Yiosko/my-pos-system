@@ -35,6 +35,8 @@ contextBridge.exposeInMainWorld('api', {
     // config empresa
     getConfig: ()      => ipcRenderer.invoke('config:get'),
     setConfig: (datos) => ipcRenderer.invoke('config:set', datos),
+    bienvenidaPendiente: () => ipcRenderer.invoke('bienvenida:estado'),
+    completarBienvenida: () => ipcRenderer.invoke('bienvenida:completar'),
 
     //barcode
     onBarcode: (callback) => {

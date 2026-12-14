@@ -40,8 +40,8 @@ const validarRespaldo = (ruta) => {
 const repararRespaldo = async (ruta) => {
     validarRespaldo(ruta);
 
-    fs.mkdirSync(dirRespaldos, { recursive: true });
-    await db.backup(path.join(dirRespaldos, `antes-de-restaurar-${sello()}.db`));   // red de seguridad
+    fs.mkdirSync(dirPath, { recursive: true });
+    await db.backup(path.join(dirPath, `antes-de-restaurar-${sello()}.db`));   // red de seguridad
 
     db.close();
     const tmp = dbPath + '.restaurando';
@@ -55,33 +55,33 @@ const repararRespaldo = async (ruta) => {
 
 const autoRespaldo = async () => {
     try {
-        fs.mkdirSync(dirRespaldos, { recursive: true });
-        const autos = () => fs.readdirSync(dirRespaldos).filter(f => f.startsWith('auto-') && f.endsWith('.db')).sort();
+        fs.mkdirSync(dirPath, { recursive: true });
+        const autos = () => fs.readdirSync(dirPath).filter(f => f.startsWith('auto-') && f.endsWith('.db')).sort();
 
         const ultimo = autos().at(-1);
         if (ultimo) {
-            const edad = Date.now() - fs.statSync(path.join(dirRespaldos, ultimo)).mtimeMs;
+            const edad = Date.now() - fs.statSync(path.join(dirPath, ultimo)).mtimeMs;
             if (edad < 20 * 60 * 60 * 1000) return;
         }
 
-        await db.backup(path.join(dirRespaldos, `auto-${sello()}.db`));
+        await db.backup(path.join(dirPath, `auto-${sello()}.db`));
 
-        autos().slice(0, -MAX).forEach(f => fs.rmSync(path.join(dirRespaldos, f), { force: true }));
+        autos().slice(0, -MAX).forEach(f => fs.rmSync(path.join(dirPath, f), { force: true }));
     } catch (e) {
         console.error('Respaldo automático falló:', e.message);
     }
 }
 
 function infoRespaldos() {
-    fs.mkdirSync(dirRespaldos, { recursive: true });
-    const archivos = fs.readdirSync(dirRespaldos)
+    fs.mkdirSync(dirPath, { recursive: true });
+    const archivos = fs.readdirSync(dirPath)
         .filter(f => f.endsWith('.db'))
         .map(f => {
-            const s = fs.statSync(path.join(dirRespaldos, f));
+            const s = fs.statSync(path.join(dirPath, f));
             return { nombre: f, fecha: s.mtime.toISOString(), bytes: s.size };
         })
         .sort((a, b) => b.fecha.localeCompare(a.fecha));
-    return { carpeta: dirRespaldos, archivos };
+    return { carpeta: dirPath, archivos };
 }
 
 module.exports = {infoRespaldos, autoRespaldo, repararRespaldo, validarRespaldo, realizarRespaldo, sugerenciaBabosa, dirPath}

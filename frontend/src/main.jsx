@@ -13,8 +13,11 @@ import CashAccount from './pages/Account/CashAccount.jsx'
 import Sales from './pages/CashRegister/Sales.jsx'
 import Clients from './pages/Customers/Clients.jsx'
 import IncludeBarCode from './pages/BarCode/IncludeBarCode.jsx'
+import Bienvenida from './pages/Bienvenida/Bienvenida.jsx'
 
+import RequiereBienvenida from './component/requiereBienvenida.jsx'
 import RequiereTurno from './component/RequiereTurno.jsx'
+
 import { aplicarPaleta, leerPaleta } from './utils/paleta.js'
 import { aplicarApariencia } from './utils/apariencia'
 
@@ -26,21 +29,22 @@ createRoot(document.getElementById('root')).render(
     <HashRouter>
 
       <Routes>
-        <Route index element={<App />} />
+        <Route path='/bienvenida' element={<Bienvenida />} />
+        <Route element={<RequiereBienvenida />}>
 
-        <Route path='/configuration' element={ <Configuration /> } />
+          <Route index element={<App />} />
 
-        <Route path='/storehouse' element={ <Inventory />} />
+          <Route path='/configuration' element={ <Configuration /> } />
+          <Route path='/storehouse' element={ <Inventory />} />
+          <Route path="/account" element={<CashAccount />} />
+          <Route path='/cash-register' element={<Sales /> } />
+          <Route path='/customers' element={<Clients />} />
 
-        <Route path="/account" element={<CashAccount />} />
+          <Route element={<RequiereTurno />}>
+              <Route path='/create-invoice' element={<CreateFacture />} />
+              <Route path='/bar-code' element={<IncludeBarCode />} />
+          </Route>
 
-        <Route path='/cash-register' element={<Sales /> } />
-
-        <Route path='/customers' element={<Clients />} />
-
-        <Route element={<RequiereTurno />}>
-            <Route path='/create-invoice' element={<CreateFacture />} />
-            <Route path='/bar-code' element={<IncludeBarCode />} />
         </Route>
 
       </Routes>
