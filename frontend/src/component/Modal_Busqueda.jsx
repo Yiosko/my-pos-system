@@ -4,7 +4,7 @@ import { usePaginado } from "../hooks/usePaginado";
 import Paginador from "./Paginador";
 
 function Modal_Busqueda({ titulo, placeholder, fetcher, renderFila, onElegir, onCerrar, cerrarAlElegir = true, porPagina = 6, textoInicial = '' }) {
-    const { filas, total, pagina, paginas, setPagina, texto, setTexto } = usePaginado(fetcher, porPagina, textoInicial);
+    const { filas, total, q, cargando, pagina, paginas, setPagina, texto, setTexto } = usePaginado(fetcher, porPagina, textoInicial);
     const [sel, setSel] = useState(0);
 
 
