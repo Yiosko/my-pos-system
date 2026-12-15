@@ -50,7 +50,7 @@ function Voucher({ venta }) {
             <Espacio />
             {venta.items.map(i => (
                 <div key={i.id} className="mb-1">
-                    <p>{i.nombre}</p>
+                    <p>{i.nombre}{i.detalle && ` (${i.detalle})`}</p>
                     <div className="flex justify-between">
                         <span>{fmtCantidad(i.cantidad)}{etiquetaUnidad(i.unidad) && ` ${etiquetaUnidad(i.unidad)}`} x {COP.format(i.precio)}</span>
                         <span>{COP.format(r2(i.cantidad * i.precio))}</span>

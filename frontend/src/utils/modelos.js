@@ -9,7 +9,7 @@ export const MODELOS = [
 ];
 
 export const MODULOS = [
-    { k: 'usa_variantes',  nombre: 'Tallas y variantes',     descr: 'Un producto con varias referencias (talla, color).', listo: false },
+    { k: 'usa_variantes',  nombre: 'Tallas y variantes',     descr: 'Un producto con varias referencias (talla, color).', listo: true },
     { k: 'vende_por_peso', nombre: 'Venta por peso',         descr: 'Cantidades con decimales: kg, g, L.',               listo: false },
     { k: 'usa_paquetes',   nombre: 'Paquetes y presentaciones', descr: 'Cajas o paquetes que descuentan varias unidades.', listo: false },
 ];

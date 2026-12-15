@@ -6,6 +6,7 @@ import GetProducts from "../../component/Invoice/GetProducts";
 import GetPayments from "../../component/Invoice/GetPayments";
 import Invoice from "../../component/Invoice/Invoice";
 import Stepper from "../../component/Invoice/Stepper";
+import { etiquetaVariante } from "../../utils/tallas";
 
 import { r2, r3 } from "../../utils/unidades";
 
@@ -33,19 +34,21 @@ function CreateFacture () {
 
     
 
-    const agregarProducto = (prod, cantidad = 1) => {
-        const idPro = `ped_${prod.id}`;
+    const agregarProducto = (prod, cantidad = 1, variante = null) => {
+        const idPro = `ped_${variante?.id ?? prod.id}`;
         setCarrito((prev) => ({
-            ...prev,
-            [idPro]: {
-                id: prod.id,
-                nombre: prod.nombre,
-                img: prod.imagen,
-                precio: prod.precio_venta,
-                unidad: prod.unidad_medida,
-                cantidad: r3((prev[idPro]?.cantidad ?? 0) + cantidad),
-            },
-        }));
+                ...prev,
+                [idPro]: {
+                    id: prod.id,
+                    varianteId: variante?.id ?? null,
+                    detalle: variante ? etiquetaVariante(variante) : null,
+                    nombre: prod.nombre,
+                    img: prod.imagen,
+                    precio: variante?.precio_venta ?? prod.precio_venta,
+                    unidad: prod.unidad_medida,
+                    cantidad: r3((prev[idPro]?.cantidad ?? 0) + cantidad),
+                },
+            }));
     };
     
     const eliminarProducto = (productIn) => {

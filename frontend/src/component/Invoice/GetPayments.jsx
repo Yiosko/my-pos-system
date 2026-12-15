@@ -33,7 +33,7 @@ function GetPayments ({CONSUMIDOR, cliente, pagos, setPagos, setCliente, valorPa
         try {
             const venta = await window.api.crearVenta({
                 clienteId: cliente?.id ?? null,
-                items: Object.values(carrito).map(({id, cantidad}) => ({id, cantidad})),
+                items: Object.values(carrito).map(({ id, varianteId, cantidad }) => ({ id, varianteId, cantidad })),
                 pago: pagos.map(p => ({id: p.metodoId, monto: p.monto}))
             });
 
@@ -147,7 +147,7 @@ function GetPayments ({CONSUMIDOR, cliente, pagos, setPagos, setCliente, valorPa
                         <div className="flex-1 overflow-y-auto">
                             {
                                 pagos.map( (p) => { return (
-                                    <div className="flex items-center h-20 p-2 m-2 bg-gray-900 text-gray-100 dark:bg-gray-100 dark:text-gray-900 ">
+                                    <div  key={p.metodoId} className="flex items-center h-20 p-2 m-2 bg-gray-900 text-gray-100 dark:bg-gray-100 dark:text-gray-900 ">
                                         <p className="font-bold">{p.nombre}</p>
                                         <p className="ml-auto">{p.monto}</p>
                                     </div>

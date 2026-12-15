@@ -10,12 +10,17 @@ import { useEscaner } from "../../context/EscanerContext";
 import Modal_Cantidad from "./modal/Modal_Cantidad";
 import { permiteDecimales, fmtCantidad, etiquetaUnidad, r2, r3 } from "../../utils/unidades";
 
+import Modal_Variante from "./modal/Modal_Variante";
+import { etiquetaVariante } from "../../utils/tallas";
+
 const listarProductos = (o) => window.api.getProductsPage(o);
 
 const COP = new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 });
 
 function GetProducts ({valorPagar, carrito, agregarProducto, eliminarProducto, setStep}) {
     const [peso, setPeso] = useState(null);
+    const [talla, setTalla] = useState(null);
+    const enCarritoDe = (p, v) => carrito[`ped_${v?.id ?? p.id}`]?.cantidad ?? 0;
     const enCarrito = (p) => carrito[`ped_${p.id}`]?.cantidad ?? 0;
 
     const [ordenar, setOrdenar] = useState('list');
@@ -25,10 +30,12 @@ function GetProducts ({valorPagar, carrito, agregarProducto, eliminarProducto, s
     const { cola, vaciar, informarPaso, mostrar } = useEscaner();
     useEffect(() => { informarPaso(1); return () => informarPaso(0); }, [informarPaso]);
 
-    const elegirProducto = (p) => {
-        if (permiteDecimales(p.unidad_medida)) return setPeso(p);
-        if (enCarrito(p) + 1 > p.stock) return mostrar(false, `${p.nombre}: sin stock suficiente`);
-        agregarProducto(p);
+    const elegirProducto = (p, v = p.variante ?? null) => {
+        if (p.tiene_variantes && !v) return setTalla(p);
+        if (!v && permiteDecimales(p.unidad_medida)) return setPeso(p);
+        if (enCarritoDe(p, v) + 1 > (v ?? p).stock)
+            return mostrar(false, `${p.nombre}${v ? ` (${etiquetaVariante(v)})` : ''}: sin stock suficiente`);
+        agregarProducto(p, 1, v);
     };
 
     const ultimaCola = useRef(null);
@@ -39,13 +46,16 @@ function GetProducts ({valorPagar, carrito, agregarProducto, eliminarProducto, s
 
         const sumas = {};
         for (const p of cola) {
-            if (permiteDecimales(p.unidad_medida)) { setPeso(p); mostrar(true, `${p.nombre}: indica la cantidad`); break; }
-            const k = `ped_${p.id}`;
+            const v = p.variante ?? null;
+            if (p.tiene_variantes && !v) { setTalla(p); mostrar(true, `${p.nombre}: elige la talla`); break; }
+            if (permiteDecimales(p.unidad_medida)) { setPeso(p); mostrar(true, `${p.nombre}: indica la cantidad`); break; }   // solo si tienes venta por peso
+
+            const k = `ped_${v?.id ?? p.id}`;
             const yaHay = (carrito[k]?.cantidad ?? 0) + (sumas[k] ?? 0);
-            if (yaHay + 1 > p.stock) { mostrar(false, `${p.nombre}: sin stock suficiente`); continue; }
+            if (yaHay + 1 > (v ?? p).stock) { mostrar(false, `${p.nombre}: sin stock suficiente`); continue; }
             sumas[k] = (sumas[k] ?? 0) + 1;
-            agregarProducto(p);
-            mostrar(true, `${p.nombre} agregado`);
+            agregarProducto(p, 1, v);
+            mostrar(true, `${p.nombre}${v ? ` · ${etiquetaVariante(v)}` : ''} agregado`);
         }
     }, [cola]);
 
@@ -185,6 +195,7 @@ function GetProducts ({valorPagar, carrito, agregarProducto, eliminarProducto, s
                                                     <p className="font-semibold truncate">
                                                         {producto.nombre}
                                                     </p>
+                                                    {producto.detalle && <p className="text-xs font-semibold">{producto.detalle}</p>}
 
                                                     <p className="text-sm text-gray-500">
                                                         ${Number(producto.precio).toFixed(2)}
@@ -247,6 +258,13 @@ function GetProducts ({valorPagar, carrito, agregarProducto, eliminarProducto, s
             {peso && (
                 <Modal_Cantidad producto={peso} disponible={r3(peso.stock - enCarrito(peso))}
                     onAceptar={(c) => agregarProducto(peso, c)} onCerrar={() => setPeso(null)} />
+            )}
+
+            {talla && (
+                <Modal_Variante producto={talla}
+                    enCarrito={(v) => carrito[`ped_${v.id}`]?.cantidad ?? 0}
+                    onElegir={(v) => agregarProducto(talla, 1, v)}
+                    onCerrar={() => setTalla(null)} />
             )}
         </div>
     )
