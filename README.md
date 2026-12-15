@@ -1,46 +1,7 @@
-INSTALL PROJECT
+# ALPHIMA POS
 
-# FRONTEND
+### 📄[LINK DE DESCARGA v1.2.0](https://github.com/Yiosko/my-pos-system/releases/tag/v1.2.0)
 
-Ejecutar la distribucion del frontend
-
-Paso 1:
-
-```bash
-  ## DIRECCION FRONTEND
-  cd .\frontend\  
-```
-
-Paso 2:
-
-```bash
-  ## NPM INSTALLAR DISTRIBUCION
-  npm run build
-```
-
-# RAIZ
-
-Distribucion el la raiz del proyecto
-
-Paso 1:
-
-```bash
-  ## DIRECCION RAIZ
-  cd .\my-pos-system\
-```
-
-En caso de que estes en una dirección diferente dentro de una carpeta
-
-```bash
-  ## DIRECCION RAIZ
-  cd 
-```
-
-
-Paso 2:
-
-```bash
-  ## NPM INSTALLAR DISTRIBUCION
-  npm run dist
-```
-
+<p align="center">
+  <img src="https://i.postimg.cc/NFTKm6c1/image.png" alt="Imagen">
+</p>
