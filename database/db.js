@@ -109,6 +109,11 @@ db.prepare(`
   )
 `).run();
 
+const colsVP = db.prepare('PRAGMA table_info(venta_productos)').all().map(c => c.name);
+if (!colsVP.includes('unidad')) {
+    db.prepare('ALTER TABLE venta_productos ADD COLUMN unidad TEXT').run();
+}
+
 // ! VENTA PAGOS (DETALLE)
 db.prepare(`
   CREATE TABLE IF NOT EXISTS venta_pagos (
@@ -120,6 +125,36 @@ db.prepare(`
     FOREIGN KEY (forma_pago_id) REFERENCES formas_pagos(id)
   )
 `).run();
+
+const colsProd = db.prepare('PRAGMA table_info(productos)').all().map(c => c.name);
+if (!colsProd.includes('tiene_variantes')) {
+    db.prepare('ALTER TABLE productos ADD COLUMN tiene_variantes INTEGER DEFAULT 0').run();
+}
+
+db.prepare(`
+  CREATE TABLE IF NOT EXISTS producto_variantes (
+    id TEXT PRIMARY KEY NOT NULL,
+    producto_id TEXT NOT NULL,
+    talla TEXT NOT NULL,
+    color TEXT,
+    codigo_barra TEXT UNIQUE,
+    stock INTEGER NOT NULL DEFAULT 0,
+    precio_venta REAL,                      -- NULL = usa el del producto
+    activo INTEGER DEFAULT 1,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    deleted_at TIMESTAMP NULL DEFAULT NULL,
+    FOREIGN KEY (producto_id) REFERENCES productos(id)
+  )
+`).run();
+
+db.prepare(`CREATE UNIQUE INDEX IF NOT EXISTS un_variante
+            ON producto_variantes(producto_id, talla, COALESCE(color, ''))
+            WHERE deleted_at IS NULL`).run();
+
+const colsVP2 = db.prepare('PRAGMA table_info(venta_productos)').all().map(c => c.name);
+if (!colsVP2.includes('variante_id')) db.prepare('ALTER TABLE venta_productos ADD COLUMN variante_id TEXT').run();
+if (!colsVP2.includes('detalle'))     db.prepare('ALTER TABLE venta_productos ADD COLUMN detalle TEXT').run();
 
 // ! TURNOS (CAJA)
 db.prepare(`

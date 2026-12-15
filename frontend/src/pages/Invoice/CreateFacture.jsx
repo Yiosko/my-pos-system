@@ -6,6 +6,9 @@ import GetProducts from "../../component/Invoice/GetProducts";
 import GetPayments from "../../component/Invoice/GetPayments";
 import Invoice from "../../component/Invoice/Invoice";
 import Stepper from "../../component/Invoice/Stepper";
+import { etiquetaVariante } from "../../utils/tallas";
+
+import { r2, r3 } from "../../utils/unidades";
 
 import { useState } from "react";
 
@@ -18,7 +21,7 @@ function CreateFacture () {
     const [cliente, setCliente] = useState(null);
     const [pagos, setPagos] = useState([]);
 
-    const valorPagar = Object.values(carrito).reduce((acc, p) => acc + Number(p.precio || 0) * p.cantidad, 0);
+    const valorPagar = r2(Object.values(carrito).reduce((acc, p) => acc + r2(Number(p.precio || 0) * p.cantidad), 0));
 
     const [venta, setVenta] = useState(null);
 
@@ -31,26 +34,22 @@ function CreateFacture () {
 
     
 
-    const agregarProducto = (prod) => {
-        const idPro = `ped_${prod.id}`;
-    
-        setCarrito((prev) => {
-            const productoExistente = prev[idPro];
-    
-                return {
-                    ...prev,
-                    [idPro]: {
-                        id: prod.id,
-                        nombre: prod.nombre,
-                        img: prod.imagen,
-                        precio: prod.precio_venta,
-                        cantidad: productoExistente 
-                            ? productoExistente.cantidad + 1
-                            : 1
-                    }
-                }
-        })
-    }
+    const agregarProducto = (prod, cantidad = 1, variante = null) => {
+        const idPro = `ped_${variante?.id ?? prod.id}`;
+        setCarrito((prev) => ({
+                ...prev,
+                [idPro]: {
+                    id: prod.id,
+                    varianteId: variante?.id ?? null,
+                    detalle: variante ? etiquetaVariante(variante) : null,
+                    nombre: prod.nombre,
+                    img: prod.imagen,
+                    precio: variante?.precio_venta ?? prod.precio_venta,
+                    unidad: prod.unidad_medida,
+                    cantidad: r3((prev[idPro]?.cantidad ?? 0) + cantidad),
+                },
+            }));
+    };
     
     const eliminarProducto = (productIn) => {
         const producto = carrito[productIn]

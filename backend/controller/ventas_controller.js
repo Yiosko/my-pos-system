@@ -1,6 +1,9 @@
 const db = require('../../database/db');
 const { randomUUID } = require('crypto');
 const { turnoAbierto } = require('./turno_controller');
+const { permiteDecimales, r2, r3 } = require('../utils/unidades');
+
+const { recalcularStock, etiquetaVariante } = require('./variantes_controller');
 
 const crearVenta = db.transaction(({clienteId, items, pago}) => {
     if(!items?.length) throw new Error('El carrito esta vacio');
@@ -8,19 +11,31 @@ const crearVenta = db.transaction(({clienteId, items, pago}) => {
     const turno = turnoAbierto();
     if(!turno) throw new Error ('Debes Tener turno abierto para realizar ventas.');
 
-    const getProdu = db.prepare('SELECT id, nombre, precio_venta, stock FROM productos WHERE id = ? AND deleted_at IS NULL');
+    const getProdu = db.prepare('SELECT id, nombre, precio_venta, stock, unidad_medida, tiene_variantes FROM productos WHERE id = ? AND deleted_at IS NULL');
+    const getVar   = db.prepare('SELECT * FROM producto_variantes WHERE id = ? AND producto_id = ? AND deleted_at IS NULL');
 
     const lineas = items.map(i => {
-        const p        = getProdu.get(i.id);
-        const cantidad = Math.trunc(Number(i.cantidad));
-        if(!p) throw new Error(`No se encontro el producto ${i.nombre}.`);
-        if(!(cantidad > 0)) throw new Error(`Cantidad invalida de producto ${i.nombre}.`);
-        if(p.stock < cantidad) throw new Error(`Cantidad rebasa el stock de ${i.nombre},`);
+        const p = getProdu.get(i.id);
+        if (!p) throw new Error('Un producto del carrito ya no existe.');
 
-        return { id: p.id, nombre: p.nombre, precio: p.precio_venta, cantidad };
+        let disponible = p.stock, precio = p.precio_venta, varianteId = null, detalle = null;
+        if (p.tiene_variantes) {
+            const v = getVar.get(i.varianteId, p.id);
+            if (!v) throw new Error(`Elige la talla de ${p.nombre}.`);
+            varianteId = v.id; disponible = v.stock; precio = v.precio_venta ?? p.precio_venta; detalle = etiquetaVariante(v);
+        }
+
+        const bruto    = Number(i.cantidad);
+        const cantidad = permiteDecimales(p.unidad_medida) ? r3(bruto) : Math.trunc(bruto);
+        const nombreCompleto = detalle ? `${p.nombre} (${detalle})` : p.nombre;
+        if (!(cantidad > 0))      throw new Error(`Cantidad invalida de ${nombreCompleto}.`);
+        if (disponible < cantidad) throw new Error(`Cantidad rebasa el stock de ${nombreCompleto}.`);
+
+        return { id: p.id, varianteId, detalle, nombre: p.nombre, precio, cantidad,
+                unidad: p.unidad_medida, subtotal: r2(cantidad * precio) };
     });
 
-    const total   = lineas.reduce(( a, l )=> a + l.cantidad * l.precio, 0);
+    const total = r2(lineas.reduce((a, l) => a + l.subtotal, 0));
     const getPago = db.prepare('SELECT id, nombre FROM formas_pagos WHERE id = ? AND activo = 1');
 
     const pagosOk = pago.map(p => {
@@ -60,15 +75,21 @@ const crearVenta = db.transaction(({clienteId, items, pago}) => {
                 `).run(ventaId, numero, cli.id, cli.nombre, cli.tipo_doc, cli.documento, total, pagado, cambio, turno.id);
     
     const insProd = db.prepare(`INSERT INTO venta_productos
-                                 (id, venta_id, producto_id, nombre, precio, cantidad) 
-                                    VALUES (?,?,?,?,?,?)`);
-        const bajaStock = db.prepare(`UPDATE productos SET stock = stock - ?, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND stock >= ?`);
+                             (id, venta_id, producto_id, nombre, precio, cantidad, unidad, variante_id, detalle)
+                                VALUES (?,?,?,?,?,?,?,?,?)`);
+    const bajaStock = db.prepare(`UPDATE productos SET stock = ROUND(stock - ?, 3), updated_at = CURRENT_TIMESTAMP WHERE id = ? AND stock >= ?`);
+    const bajaVar   = db.prepare(`UPDATE producto_variantes SET stock = stock - ?, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND stock >= ?`);
 
-        for (const l of lineas) {
-            if (bajaStock.run(l.cantidad, l.id, l.cantidad).changes === 0)
-                throw new Error(`Stock insuficiente: ${l.nombre}`);
-            insProd.run(randomUUID(), ventaId, l.id, l.nombre, l.precio, l.cantidad);
+    for (const l of lineas) {
+        if (l.varianteId) {
+            if (bajaVar.run(l.cantidad, l.varianteId, l.cantidad).changes === 0)
+                throw new Error(`Stock insuficiente: ${l.nombre} (${l.detalle})`);
+            recalcularStock(l.id);
+        } else if (bajaStock.run(l.cantidad, l.id, l.cantidad).changes === 0) {
+            throw new Error(`Stock insuficiente: ${l.nombre}`);
         }
+        insProd.run(randomUUID(), ventaId, l.id, l.nombre, l.precio, l.cantidad, l.unidad, l.varianteId, l.detalle);
+    }
 
         const insPago = db.prepare('INSERT INTO venta_pagos (id, venta_id, forma_pago_id, monto) VALUES (?,?,?,?)');
         pagosOk.forEach(p => insPago.run(randomUUID(), ventaId, p.formaPagoId, p.monto));

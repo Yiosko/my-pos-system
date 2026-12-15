@@ -1,0 +1,69 @@
+const db = require('../../database/db');
+const { randomUUID } = require('crypto');
+
+const txt = (v) => String(v ?? '').trim().slice(0, 40);
+
+const etiquetaVariante = (v) =>
+    [v.talla && (v.talla === 'Única' ? 'Talla única' : `Talla ${v.talla}`), v.color].filter(Boolean).join(' · ');
+
+function getVariantes(productoId) {
+    return db.prepare(`SELECT * FROM producto_variantes
+                       WHERE producto_id = ? AND deleted_at IS NULL ORDER BY rowid`).all(productoId);
+}
+
+function recalcularStock(productoId) {
+    db.prepare(`
+        UPDATE productos SET
+            tiene_variantes = EXISTS(SELECT 1 FROM producto_variantes WHERE producto_id = @id AND deleted_at IS NULL),
+            stock = CASE WHEN EXISTS(SELECT 1 FROM producto_variantes WHERE producto_id = @id AND deleted_at IS NULL)
+                         THEN (SELECT SUM(stock) FROM producto_variantes WHERE producto_id = @id AND deleted_at IS NULL)
+                         ELSE stock END,
+            updated_at = CURRENT_TIMESTAMP
+        WHERE id = @id`).run({ id: productoId });
+}
+
+// Un código de barras no puede repetirse entre productos y variantes
+function codigoEnUso(codigo, { productoId = null, varianteId = null } = {}) {
+    if (!codigo) return false;
+    const enProd = db.prepare('SELECT 1 FROM productos WHERE codigo_barra = ? AND deleted_at IS NULL AND id IS NOT ?').get(codigo, productoId);
+    const enVar  = db.prepare('SELECT 1 FROM producto_variantes WHERE codigo_barra = ? AND deleted_at IS NULL AND id IS NOT ?').get(codigo, varianteId);
+    return !!(enProd || enVar);
+}
+
+// Sincroniza la lista completa (llamar dentro de una transacción)
+function guardarVariantes(productoId, lista) {
+    const conservar = new Set(lista.filter(v => v.id).map(v => v.id));
+
+    // primero se eliminan las que ya no vienen (así no chocan con las nuevas)
+    for (const e of getVariantes(productoId)) {
+        if (!conservar.has(e.id)) {
+            db.prepare(`UPDATE producto_variantes SET deleted_at = CURRENT_TIMESTAMP, activo = 0, codigo_barra = NULL WHERE id = ?`).run(e.id);
+        }
+    }
+
+    const ins = db.prepare(`INSERT INTO producto_variantes (id, producto_id, talla, color, codigo_barra, stock, precio_venta)
+                            VALUES (?,?,?,?,?,?,?)`);
+    const upd = db.prepare(`UPDATE producto_variantes SET talla=?, color=?, codigo_barra=?, stock=?, precio_venta=?, updated_at=CURRENT_TIMESTAMP
+                            WHERE id=? AND producto_id=?`);
+
+    for (const raw of lista) {
+        const talla = txt(raw.talla);
+        if (!talla) throw new Error('Cada variante necesita una talla.');
+        const color  = txt(raw.color) || null;
+        const stock  = Math.trunc(Number(raw.stock || 0));
+        const codigo = txt(raw.codigo_barra) || null;
+        const precio = (raw.precio_venta === '' || raw.precio_venta == null) ? null : Number(raw.precio_venta);
+
+        if (!(stock >= 0))                       throw new Error(`El stock de la talla ${talla} no es válido.`);
+        if (precio !== null && !(precio >= 0))   throw new Error(`El precio de la talla ${talla} no es válido.`);
+        if (codigoEnUso(codigo, { productoId, varianteId: raw.id ?? null }))
+            throw new Error(`El código ${codigo} ya lo usa otro producto o talla.`);
+
+        if (raw.id) upd.run(talla, color, codigo, stock, precio, raw.id, productoId);
+        else        ins.run(randomUUID(), productoId, talla, color, codigo, stock, precio);
+    }
+
+    recalcularStock(productoId);
+}
+
+module.exports = { getVariantes, guardarVariantes, recalcularStock, codigoEnUso, etiquetaVariante };

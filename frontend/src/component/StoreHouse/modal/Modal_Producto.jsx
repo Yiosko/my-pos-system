@@ -1,9 +1,13 @@
 import { X } from "phosphor-react";
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import EditorVariantes from "./EditorVariantes";
+import { UNIDADES, permiteDecimales } from "../../../utils/unidades";
+import { useNegocio } from "../../../hooks/useNegocio";
+import { msgError } from "../../../utils/format";
 
 
 const VACIO = { nombre:'', descripcion:'', precio_compra:'', precio_venta:'', stock:'',
-                unidad_medida:'', codigo_barra:'', categoria:'', imagen:'' };
+                unidad_medida: 'UND', codigo_barra:'', categoria:'', imagen:'' };
 
 const Campo = ({ label, children, className = '' }) => {
     return (
@@ -19,6 +23,21 @@ function Modal_Producto ({producto, onGuardar, onCerrar}) {
     const editado = !!producto;
     const [f, setF] = useState(producto ? { ...VACIO, ...producto } : VACIO);
     const [guardando, setGuardando] = useState(false);
+
+    const { vendePorPeso, usaVariantes } = useNegocio();
+
+    const mostrarVar = usaVariantes || !!producto?.tiene_variantes;
+    const [tieneVar, setTieneVar] = useState(!!producto?.tiene_variantes);
+    const [variantes, setVariantes] = useState([]);
+
+    useEffect(() => {
+        if (producto?.tiene_variantes) window.api.getVariantes(producto.id).then(setVariantes);
+    }, [producto]);
+
+    const actual = String(f.unidad_medida ?? '').trim().toUpperCase() || 'UND';
+    const decimales = permiteDecimales(actual);
+    const opciones = UNIDADES.filter(u => vendePorPeso || u.id === 'UND' || u.id === actual);
+    if (!opciones.some(u => u.id === actual)) opciones.push({ id: actual, nombre: actual });
     
 
     const set = (k) => (e) => setF(prev => ({ ...prev, [k]: e.target.value }));
@@ -35,12 +54,17 @@ function Modal_Producto ({producto, onGuardar, onCerrar}) {
 
     const guardarProd = async () => {
         if(guardando) return;
-        setGuardando(true);
 
         try {
+            if (mostrarVar && tieneVar && variantes.length === 0)
+                return alert('Agrega al menos una talla o desactiva las variantes.');
+
+            setGuardando(true);
+
+            const datos = mostrarVar ? { ...f, variantes: tieneVar ? variantes : [] } : f;
             const res = editado
-                ? await window.api.updateProduct(producto.id, f)
-                : await window.api.createProduct(f);
+                ? await window.api.updateProduct(producto.id, datos)
+                : await window.api.createProduct(datos);
             onGuardar(res);
             onCerrar();
         } catch(e) {
@@ -84,14 +108,35 @@ function Modal_Producto ({producto, onGuardar, onCerrar}) {
 
                         <div className="col-span-9 grid grid-cols-2 gap-3">
                             <Campo label="Nombre *" className="col-span-2"><input className={input} value={f.nombre} onChange={set('nombre')} /></Campo>
-                            <Campo label="Precio de venta *"><input className={input} type="number" min="0" step="any" value={f.precio_venta} onChange={set('precio_venta')} /></Campo>
+                            <Campo label={decimales ? `Precio de venta por ${actual.toLowerCase()} *` : 'Precio de venta *'}><input className={input} type="number" min="0" step="any" value={f.precio_venta} onChange={set('precio_venta')} /></Campo>
                             <Campo label="Precio de compra"><input className={input} type="number" min="0" step="any" value={f.precio_compra} onChange={set('precio_compra')} /></Campo>
-                            <Campo label="Stock"><input className={input} type="number" min="0" step="1" value={f.stock} onChange={set('stock')} /></Campo>
-                            <Campo label="Unidad de medida"><input className={input} value={f.unidad_medida} onChange={set('unidad_medida')} placeholder="und, kg, lt..." /></Campo>
+                            {tieneVar
+                                ? <Campo label="Stock total"><span className="h-10 flex items-center font-bold">{variantes.reduce((a, v) => a + (Number(v.stock) || 0), 0)}</span></Campo>
+                                : <Campo label={decimales ? `Stock (${actual.toLowerCase()})` : 'Stock'}>
+                                        <input className={input} type="number" min="0" step={decimales ? '0.001' : '1'} value={f.stock} onChange={set('stock')} />
+                                    </Campo>
+                            }
+                            {(vendePorPeso || actual !== 'UND') && (
+                                <Campo label="Unidad de medida">
+                                    <select className={input} value={actual} onChange={set('unidad_medida')}>
+                                        {opciones.map(u => <option key={u.id} value={u.id}>{u.nombre}</option>)}
+                                    </select>
+                                </Campo>
+                            )}
                             <Campo label="Código de barras"><input className={input} value={f.codigo_barra} onChange={set('codigo_barra')} onKeyDown={(e) => { if (e.key === 'Enter') e.preventDefault(); }}/></Campo>
                             <Campo label="Categoría"><input className={input} value={f.categoria} onChange={set('categoria')} /></Campo>
                             <Campo label="Descripción" className="col-span-2"><textarea className={`${input} h-20 py-1`} value={f.descripcion} onChange={set('descripcion')} /></Campo>
                         </div>
+
+                        {mostrarVar && (
+                            <div className="col-span-12 px-4 pb-4 flex flex-col gap-3">
+                                <label className="flex items-center gap-2 font-semibold">
+                                    <input type="checkbox" checked={tieneVar} onChange={(e) => setTieneVar(e.target.checked)} />
+                                    Este producto tiene tallas / variantes
+                                </label>
+                                {tieneVar && <EditorVariantes variantes={variantes} onChange={setVariantes} />}
+                            </div>
+                        )}
                     </div>
 
                     <div className="col-span-12 flex gap-3 p-4 border-t-2 border-gray-900 dark:border-gray-100">

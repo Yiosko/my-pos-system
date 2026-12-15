@@ -9,6 +9,7 @@ contextBridge.exposeInMainWorld('api', {
     createProduct: (data) => ipcRenderer.invoke('products:create', data),
     getProductsPage: (opts) => ipcRenderer.invoke('products:page', opts),
     getProductByBarcode: (code) => ipcRenderer.invoke('products:byBarCode', code),
+    getVariantes: (productoId) => ipcRenderer.invoke('variants:get', productoId),
 
     // clientes
     getCustomers: () => ipcRenderer.invoke('customers:getAll'),

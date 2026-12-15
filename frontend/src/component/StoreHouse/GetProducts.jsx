@@ -7,8 +7,15 @@ import Modal_Producto from "./modal/Modal_Producto";
 function GetProducts () {
     const [modalAbierta, setModalAbierta] = useState(false);
 
+    
+
     const [productos, setProductos] = useState([]);
     const [selProd, setSelProd] = useState(null);
+
+    const [vars, setVars] = useState([]);
+    useEffect(() => {
+        if (selProd?.tiene_variantes) window.api.getVariantes(selProd.id).then(setVars); else setVars([]);
+    }, [selProd]);
 
     const [modal, setModal] = useState({ abierto: false, producto: null });
     const cargar = () => window.api.getProducts().then(setProductos);
@@ -93,6 +100,11 @@ function GetProducts () {
                                         <div><strong>Venta:</strong> <span>{selProd.precio_venta}</span></div>
                                         <div><strong>Codigo:</strong> <span>{selProd.codigo_barra}</span></div>
                                         <div><strong>Activo:</strong> <span>{selProd.activo === 1 ? 'ACTIVO' : 'INACTIVO'}</span></div>
+                                        {vars.length > 0 && (
+                                            <div className="mt-2 flex flex-wrap gap-1 text-sm">
+                                                {vars.map(v => <span key={v.id} className="px-2 py-0.5 border border-gray-400">{v.talla}{v.color && ` ${v.color}`}: <strong>{v.stock}</strong></span>)}
+                                            </div>
+                                        )}
                                     </div>
                                 )
                         }
