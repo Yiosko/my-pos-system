@@ -38,7 +38,7 @@
       "installerIcon": "blancoicon.ico",
       "uninstallerIcon": "negroicon.ico",
       "uninstallDisplayName": "AlphimaPos",
-      "license": "license.md"
+      "license": "LICENSE"
     }
   },
   "repository": {
