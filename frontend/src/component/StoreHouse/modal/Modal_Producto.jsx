@@ -1,9 +1,11 @@
 import { X } from "phosphor-react";
 import { useState } from "react";
+import { UNIDADES, permiteDecimales } from "../../../utils/unidades";
+import { useNegocio } from "../../../hooks/useNegocio";
 
 
 const VACIO = { nombre:'', descripcion:'', precio_compra:'', precio_venta:'', stock:'',
-                unidad_medida:'', codigo_barra:'', categoria:'', imagen:'' };
+                unidad_medida: 'UND', codigo_barra:'', categoria:'', imagen:'' };
 
 const Campo = ({ label, children, className = '' }) => {
     return (
@@ -19,6 +21,12 @@ function Modal_Producto ({producto, onGuardar, onCerrar}) {
     const editado = !!producto;
     const [f, setF] = useState(producto ? { ...VACIO, ...producto } : VACIO);
     const [guardando, setGuardando] = useState(false);
+
+    const { vendePorPeso } = useNegocio();
+    const actual = String(f.unidad_medida ?? '').trim().toUpperCase() || 'UND';
+    const decimales = permiteDecimales(actual);
+    const opciones = UNIDADES.filter(u => vendePorPeso || u.id === 'UND' || u.id === actual);
+    if (!opciones.some(u => u.id === actual)) opciones.push({ id: actual, nombre: actual });
     
 
     const set = (k) => (e) => setF(prev => ({ ...prev, [k]: e.target.value }));
@@ -84,10 +92,16 @@ function Modal_Producto ({producto, onGuardar, onCerrar}) {
 
                         <div className="col-span-9 grid grid-cols-2 gap-3">
                             <Campo label="Nombre *" className="col-span-2"><input className={input} value={f.nombre} onChange={set('nombre')} /></Campo>
-                            <Campo label="Precio de venta *"><input className={input} type="number" min="0" step="any" value={f.precio_venta} onChange={set('precio_venta')} /></Campo>
+                            <Campo label={decimales ? `Precio de venta por ${actual.toLowerCase()} *` : 'Precio de venta *'}><input className={input} type="number" min="0" step="any" value={f.precio_venta} onChange={set('precio_venta')} /></Campo>
                             <Campo label="Precio de compra"><input className={input} type="number" min="0" step="any" value={f.precio_compra} onChange={set('precio_compra')} /></Campo>
-                            <Campo label="Stock"><input className={input} type="number" min="0" step="1" value={f.stock} onChange={set('stock')} /></Campo>
-                            <Campo label="Unidad de medida"><input className={input} value={f.unidad_medida} onChange={set('unidad_medida')} placeholder="und, kg, lt..." /></Campo>
+                            <Campo label="Stock"><input className={input} type="number" min="0" step={decimales ? '0.001' : '1'} value={f.stock} onChange={set('stock')} /></Campo>
+                            {(vendePorPeso || actual !== 'UND') && (
+                                <Campo label="Unidad de medida">
+                                    <select className={input} value={actual} onChange={set('unidad_medida')}>
+                                        {opciones.map(u => <option key={u.id} value={u.id}>{u.nombre}</option>)}
+                                    </select>
+                                </Campo>
+                            )}
                             <Campo label="Código de barras"><input className={input} value={f.codigo_barra} onChange={set('codigo_barra')} onKeyDown={(e) => { if (e.key === 'Enter') e.preventDefault(); }}/></Campo>
                             <Campo label="Categoría"><input className={input} value={f.categoria} onChange={set('categoria')} /></Campo>
                             <Campo label="Descripción" className="col-span-2"><textarea className={`${input} h-20 py-1`} value={f.descripcion} onChange={set('descripcion')} /></Campo>

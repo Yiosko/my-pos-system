@@ -9,6 +9,10 @@ const CAMPOS = {
     negocio_telefono:     '',
     negocio_correo:       '',
     ticket_mensaje:       '¡Gracias por su compra!',
+    modelo_negocio: 'general',
+    usa_variantes:  '0',
+    vende_por_peso: '0',
+    usa_paquetes:   '0',
 };
 
 function bienvenidaPendiente() {

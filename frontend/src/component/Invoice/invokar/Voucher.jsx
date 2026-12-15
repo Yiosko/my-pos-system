@@ -1,4 +1,5 @@
 import { useConfig } from "../../../hooks/useConfigEmpresa";
+import { fmtCantidad, etiquetaUnidad, r2 } from "../../../utils/unidades";
 
 const COP = new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 });
 const fecha = (s) => new Date(s.replace(' ', 'T') + 'Z');
@@ -51,8 +52,8 @@ function Voucher({ venta }) {
                 <div key={i.id} className="mb-1">
                     <p>{i.nombre}</p>
                     <div className="flex justify-between">
-                        <span>{i.cantidad} x {COP.format(i.precio)}</span>
-                        <span>{COP.format(i.cantidad * i.precio)}</span>
+                        <span>{fmtCantidad(i.cantidad)}{etiquetaUnidad(i.unidad) && ` ${etiquetaUnidad(i.unidad)}`} x {COP.format(i.precio)}</span>
+                        <span>{COP.format(r2(i.cantidad * i.precio))}</span>
                     </div>
                 </div>
             ))}

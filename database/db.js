@@ -109,6 +109,11 @@ db.prepare(`
   )
 `).run();
 
+const colsVP = db.prepare('PRAGMA table_info(venta_productos)').all().map(c => c.name);
+if (!colsVP.includes('unidad')) {
+    db.prepare('ALTER TABLE venta_productos ADD COLUMN unidad TEXT').run();
+}
+
 // ! VENTA PAGOS (DETALLE)
 db.prepare(`
   CREATE TABLE IF NOT EXISTS venta_pagos (

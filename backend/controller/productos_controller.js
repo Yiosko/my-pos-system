@@ -2,6 +2,7 @@ const db = require('../../database/db');
 const { randomUUID } = require('crypto');
 
 const { paginar } = require('../utils/paginar');
+const { permiteDecimales, r3 } = require('../utils/unidades');
 
 function getProductsPage({ q, pagina, porPagina } = {}) {
     return paginar({ tabla: 'productos', columnas: ['nombre', 'codigo_barra', 'categoria'], orden: 'nombre', q, pagina, porPagina });
@@ -20,7 +21,9 @@ function limpiar (d) {
     const nombre = String(d.nombre ?? '').trim();
     const precio_venta = Number(d.precio_venta);
     const precio_compra = Number(d.precio_compra || 0);
-    const stock = Math.trunc(Number(d.stock || 0));
+    const unidad_medida = String(d.unidad_medida ?? '').trim().toUpperCase() || 'UND';
+    const stockNum = Number(d.stock || 0);
+    const stock = permiteDecimales(unidad_medida) ? r3(stockNum) : Math.trunc(stockNum);
 
     if(!nombre) throw Error('El nombre del producto es obligatorio');
     if (!(precio_venta >= 0)) throw new Error('El precio de venta no es válido');
