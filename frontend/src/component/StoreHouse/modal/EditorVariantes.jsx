@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { X } from "phosphor-react";
 import { SISTEMAS_TALLA } from "../../../utils/tallas";
+import { msgError } from "../../../utils/format";
 
 const input = 'h-9 px-2 border-2 border-gray-900 dark:border-gray-100 bg-transparent font-normal focus:outline-0';
 const COLS = 'grid grid-cols-[90px_1fr_80px_1.3fr_100px_32px] gap-2 items-center';
@@ -38,6 +39,21 @@ function EditorVariantes({ variantes, onChange }) {
         }
         onChange([...variantes, ...nuevas]);
         setSel(new Set());
+    };
+
+    const generarFila = async (i) => {
+        try {
+            const c = await window.api.generarCodigo();
+            onChange(variantes.map((v, j) => j === i ? { ...v, codigo_barra: c } : v));
+        } catch (e) { alert(msgError(e)); }
+    };
+
+    const generarFaltantes = async () => {
+        try {
+            const nuevas = [];
+            for (const v of variantes) nuevas.push(v.codigo_barra ? v : { ...v, codigo_barra: await window.api.generarCodigo() });
+            onChange(nuevas);
+        } catch (e) { alert(msgError(e)); }
     };
 
     const cambiar = (i, k) => (e) => onChange(variantes.map((v, j) => j === i ? { ...v, [k]: e.target.value } : v));
@@ -78,6 +94,10 @@ function EditorVariantes({ variantes, onChange }) {
                     className="self-start px-4 h-9 font-bold bg-gray-900 text-gray-100 dark:bg-gray-100 dark:text-gray-900 disabled:opacity-40">
                     Agregar {sel.size || ''} talla{sel.size === 1 ? '' : 's'} a la lista
                 </button>
+
+                <button type="button" onClick={generarFaltantes} className="self-start text-sm underline">
+                    Generar códigos
+                </button>
             </div>
 
             {/* tabla */}
@@ -93,8 +113,11 @@ function EditorVariantes({ variantes, onChange }) {
                             <span className="font-bold">{v.talla}</span>
                             <input className={input} value={v.color ?? ''} onChange={cambiar(i, 'color')} />
                             <input className={input} type="number" min="0" step="1" value={v.stock ?? ''} onChange={cambiar(i, 'stock')} />
-                            <input className={input} value={v.codigo_barra ?? ''} onChange={cambiar(i, 'codigo_barra')}
-                                   onKeyDown={(e) => { if (e.key === 'Enter') e.preventDefault(); }} />
+                            <div className="flex gap-1">
+                                <input className={`${input} flex-1 min-w-0`} value={v.codigo_barra ?? ''} onChange={cambiar(i, 'codigo_barra')}
+                                    onKeyDown={(e) => { if (e.key === 'Enter') e.preventDefault(); }} />
+                                <button type="button" onClick={() => generarFila(i)} title="Generar código" className="px-2 h-9 border-2 border-gray-900 dark:border-gray-100">↻</button>
+                            </div>
                             <input className={input} type="number" min="0" step="any" value={v.precio_venta ?? ''} onChange={cambiar(i, 'precio_venta')} placeholder="= base" />
                             <button type="button" onClick={() => quitar(i)} title="Quitar esta talla"><X size={18} /></button>
                         </div>

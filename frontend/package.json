@@ -16,6 +16,7 @@
     "@radix-ui/react-dropdown-menu": "^2.1.16",
     "@radix-ui/react-tooltip": "^1.2.8",
     "@tailwindcss/vite": "^4.2.4",
+    "jsbarcode": "^3.12.3",
     "phosphor-react": "^1.4.1",
     "react": "^19.2.5",
     "react-dom": "^19.2.5",

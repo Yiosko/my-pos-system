@@ -36,7 +36,7 @@ const crearVenta = db.transaction(({clienteId, items, pago}) => {
     });
 
     const total = r2(lineas.reduce((a, l) => a + l.subtotal, 0));
-    const getPago = db.prepare('SELECT id, nombre FROM formas_pagos WHERE id = ? AND activo = 1');
+    const getPago = db.prepare('SELECT id, nombre FROM formas_pagos WHERE id = ? AND activo = 1 AND deleted_at IS NULL');
 
     const pagosOk = pago.map(p => {
         const f = getPago.get(p.id);

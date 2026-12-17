@@ -2,6 +2,7 @@ const db = require('../../database/db');
 
 const CAMPOS = {
     negocio_nombre:       'NOMBRE DEL NEGOCIO',
+    negocio_logo: '',
     negocio_razon_social: '',
     negocio_nit:          '',
     negocio_direccion:    '',
@@ -44,13 +45,22 @@ function setConfig(datos = {}) {
     if (correo && !/^\S+@\S+\.\S+$/.test(correo))
         throw new Error('El correo no es válido');
 
+    if ('negocio_logo' in datos) {
+        const logo = String(datos.negocio_logo ?? '');
+        if (logo && !logo.startsWith('data:image/png;base64,')) throw new Error('El logo no es válido');
+        if (logo.length > 150000) throw new Error('El logo es muy pesado');
+    }
+
     const upsert = db.prepare(`
         INSERT INTO config_empresa (clave, valor) VALUES (?, ?)
         ON CONFLICT(clave) DO UPDATE SET valor = excluded.valor, updated_at = CURRENT_TIMESTAMP`);
 
     db.transaction(() => {
         for (const clave of Object.keys(CAMPOS)) {
-            if (clave in datos) upsert.run(clave, String(datos[clave] ?? '').trim().slice(0, 200));
+            if (clave in datos) {
+                const max = clave === 'negocio_logo' ? 150000 : 200;
+                upsert.run(clave, String(datos[clave] ?? '').trim().slice(0, max));
+            }
         }
     })();
 

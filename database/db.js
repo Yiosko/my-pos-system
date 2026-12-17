@@ -34,6 +34,15 @@ insertForma.run('df6d13ec-62c5-41f9-9101-1490025a2f34', 'Efectivo');
 insertForma.run('a6914bd7-6330-4060-9af3-358efbb08e16', 'Tarjeta');
 insertForma.run('30fca70e-101e-4b64-b94c-ab8972e16ada', 'Transferencia');
 
+const colsFP = db.prepare('PRAGMA table_info(formas_pagos)').all().map(c => c.name);
+if (!colsFP.includes('sistema')) db.prepare('ALTER TABLE formas_pagos ADD COLUMN sistema INTEGER DEFAULT 0').run();
+
+db.prepare(`UPDATE formas_pagos SET sistema = 1 WHERE id IN (?, ?, ?)`).run(
+    'df6d13ec-62c5-41f9-9101-1490025a2f34',
+    'a6914bd7-6330-4060-9af3-358efbb08e16',
+    '30fca70e-101e-4b64-b94c-ab8972e16ada'
+);
+
 // ! PRODUCTOS
 db.prepare(`
   CREATE TABLE IF NOT EXISTS productos (
@@ -52,6 +61,24 @@ db.prepare(`
     updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     deleted_at TIMESTAMP NULL DEFAULT NULL
   )
+`).run();
+
+// ! CATEGORIAS
+
+db.prepare(`
+  CREATE TABLE IF NOT EXISTS categorias (
+    id TEXT PRIMARY KEY NOT NULL,
+    nombre TEXT NOT NULL UNIQUE COLLATE NOCASE,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+  )
+`).run();
+
+db.prepare(`
+  INSERT OR IGNORE INTO categorias (id, nombre)
+  SELECT lower(hex(randomblob(16))), TRIM(categoria)
+  FROM productos
+  WHERE categoria IS NOT NULL AND TRIM(categoria) <> ''
+  GROUP BY lower(TRIM(categoria))
 `).run();
 
 

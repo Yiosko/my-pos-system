@@ -27,6 +27,7 @@ function Voucher({ venta }) {
             <Barra>DATOS DEL VENDEDOR</Barra>
             <Espacio />
             <div className="text-center">
+                {c.negocio_logo && <img src={c.negocio_logo} alt="" className="mx-auto mb-1 max-w-[50%]" />}
                 <p>{c.negocio_nombre}</p>
                 {c.negocio_razon_social && <p>{c.negocio_razon_social}</p>}
                 {c.negocio_nit && <p>NIT {c.negocio_nit}</p>}

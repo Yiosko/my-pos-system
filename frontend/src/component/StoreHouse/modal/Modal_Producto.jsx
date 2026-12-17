@@ -1,9 +1,12 @@
 import { X } from "phosphor-react";
 import { useState, useEffect } from "react";
-import EditorVariantes from "./EditorVariantes";
-import { UNIDADES, permiteDecimales } from "../../../utils/unidades";
+
 import { useNegocio } from "../../../hooks/useNegocio";
 import { msgError } from "../../../utils/format";
+import { UNIDADES, permiteDecimales } from "../../../utils/unidades";
+
+import Modal_Etiquetas from "./Modal_Etiquetas";
+import EditorVariantes from "./EditorVariantes";
 
 
 const VACIO = { nombre:'', descripcion:'', precio_compra:'', precio_venta:'', stock:'',
@@ -23,12 +26,24 @@ function Modal_Producto ({producto, onGuardar, onCerrar}) {
     const editado = !!producto;
     const [f, setF] = useState(producto ? { ...VACIO, ...producto } : VACIO);
     const [guardando, setGuardando] = useState(false);
+    const [etiquetas, setEtiquetas] = useState(false);
+
+    const [cats, setCats] = useState([]);
+    useEffect(() => { window.api.getCategorias().then(setCats); }, []);
 
     const { vendePorPeso, usaVariantes } = useNegocio();
 
     const mostrarVar = usaVariantes || !!producto?.tiene_variantes;
     const [tieneVar, setTieneVar] = useState(!!producto?.tiene_variantes);
     const [variantes, setVariantes] = useState([]);
+
+    const generar = async () => {
+        if (f.codigo_barra && !confirm('Este producto ya tiene código. ¿Reemplazarlo?')) return;
+        try {
+            const c = await window.api.generarCodigo();
+            setF(prev => ({ ...prev, codigo_barra: c }));
+        } catch (e) { alert(msgError(e)); }
+    };
 
     useEffect(() => {
         if (producto?.tiene_variantes) window.api.getVariantes(producto.id).then(setVariantes);
@@ -123,8 +138,24 @@ function Modal_Producto ({producto, onGuardar, onCerrar}) {
                                     </select>
                                 </Campo>
                             )}
-                            <Campo label="Código de barras"><input className={input} value={f.codigo_barra} onChange={set('codigo_barra')} onKeyDown={(e) => { if (e.key === 'Enter') e.preventDefault(); }}/></Campo>
-                            <Campo label="Categoría"><input className={input} value={f.categoria} onChange={set('categoria')} /></Campo>
+                            <Campo label="Código de barras">
+                                <div className="flex gap-2">
+                                    <input className={`${input} flex-1 min-w-0`} value={f.codigo_barra} onChange={set('codigo_barra')}
+                                        onKeyDown={(e) => { if (e.key === 'Enter') e.preventDefault(); }} />
+                                    <button type="button" onClick={generar}
+                                            className="px-3 h-10 font-bold border-2 border-gray-900 dark:border-gray-100 hover:bg-gray-200 dark:hover:bg-gray-700">
+                                        Generar
+                                    </button>
+                                </div>
+                            </Campo>
+                            <Campo label="Categoría">
+                                <select className={input} value={f.categoria ?? ''} onChange={set('categoria')}>
+                                    <option value="">Sin categoría</option>
+                                    {f.categoria && !cats.some(c => c.nombre.toLowerCase() === f.categoria.toLowerCase()) &&
+                                        <option value={f.categoria}>{f.categoria}</option>}
+                                    {cats.map(c => <option key={c.id} value={c.nombre}>{c.nombre}</option>)}
+                                </select>
+                            </Campo>
                             <Campo label="Descripción" className="col-span-2"><textarea className={`${input} h-20 py-1`} value={f.descripcion} onChange={set('descripcion')} /></Campo>
                         </div>
 
@@ -141,12 +172,20 @@ function Modal_Producto ({producto, onGuardar, onCerrar}) {
 
                     <div className="col-span-12 flex gap-3 p-4 border-t-2 border-gray-900 dark:border-gray-100">
                         {editado && <button onClick={eliminarProd} className="px-4 h-11 font-bold border-2 border-red-600 text-red-600 hover:bg-red-600 hover:text-white transition">Eliminar</button>}
+                        {(f.codigo_barra || variantes.some(v => v.codigo_barra)) && (
+                            <button onClick={() => setEtiquetas(true)} className="px-4 h-11 font-bold border-2 border-gray-900 dark:border-gray-100">
+                                Etiquetas
+                            </button>
+                        )}
                         <button onClick={onCerrar} className="ml-auto px-6 h-11 font-bold border-2 border-gray-900 dark:border-gray-100">Cancelar</button>
                         <button onClick={guardarProd} disabled={guardando} className="px-6 h-11 font-bold bg-gray-900 text-gray-100 dark:bg-gray-100 dark:text-gray-900 disabled:opacity-50">
                             {editado ? 'Guardar cambios' : 'Crear'}
                         </button>
                     </div>
             </div>
+
+            {etiquetas && <Modal_Etiquetas producto={f} variantes={tieneVar ? variantes : []} onCerrar={() => setEtiquetas(false)} />}
+
         </div>
     )
 }

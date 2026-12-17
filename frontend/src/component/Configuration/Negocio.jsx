@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { msgError } from "../../utils/format";
 
+import LogoNegocio from "./LogoNegocio";
+
 const CAMPOS = [
     { k: 'negocio_nombre',       label: 'Nombre comercial *', span: 2 },
     { k: 'negocio_razon_social', label: 'Razón social',       span: 2 },
@@ -55,6 +57,8 @@ function Negocio() {
                         </label>
                     ))}
 
+                    <LogoNegocio valor={f.negocio_logo} onChange={(v) => { setOk(false); setF(prev => ({ ...prev, negocio_logo: v })); }} />
+
                     <div className="col-span-2 flex items-center gap-3 pt-2">
                         <button onClick={guardar} disabled={!hayCambios || guardando}
                             className="px-6 h-11 font-bold bg-gray-900 text-gray-100 dark:bg-gray-100 dark:text-gray-900 disabled:opacity-40">
@@ -70,6 +74,7 @@ function Negocio() {
                     <p className="text-sm font-semibold mb-2">Vista previa</p>
                     <div className="bg-white text-black font-mono text-[15px] leading-tight p-3">
                         <p className="bg-black text-white text-center font-bold my-1 py-0.5">DATOS DEL VENDEDOR</p>
+                        {f.negocio_logo && <img src={f.negocio_logo} alt="" className="mx-auto my-1 max-w-[70%]" />}
                         <div className="text-center">
                             <p>{f.negocio_nombre}</p>
                             {f.negocio_razon_social && <p>{f.negocio_razon_social}</p>}
