@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router";
-import { CaretLeft, CaretDown, PaintBrush, Info, Storefront, Atom, Database, Cube, ShoppingCart } from "phosphor-react";
+import { CaretLeft, CaretDown, PaintBrush, Info, Storefront, Atom, Database, Cube, ShoppingCart, ChartBar, Table } from "phosphor-react";
 
 import Temas from "../../component/Configuration/Temas";
 import Imagen from "../../component/Configuration/Imagen";
@@ -11,6 +11,9 @@ import Respaldo from "../../component/Configuration/Respaldo";
 import ModeloNegocio from "../../component/Configuration/ModeloNegocio";
 import Categorias from "../../component/Configuration/Categorias";
 import FormasPago from "../../component/Configuration/FormasPago";
+import Diagnostico from "../../component/Configuration/Diagnostico";
+import Prescriptiva from "../../component/Configuration/Prescriptiva";
+import Exportar from "../../component/Configuration/Exportar";
 
 const SECCIONES = [
     { titulo: 'General', items: [
@@ -20,16 +23,19 @@ const SECCIONES = [
             { id: 'imagen',     label: 'Imagen' },
         ]}
     ]},
-    {
-        titulo: 'Operativo', items: [
-            {
-                id: 'ventas', label: 'Ventas', icono: ShoppingCart, hijos: [
-                    { id: 'categorias', label: 'Categorias' },
-                    { id: 'formasPago', label: 'Formas de pago' },
-                ]
-            }
-        ]
-    },
+    { titulo: 'Operativo', items: [
+        { id: 'ventas', label: 'Ventas', icono: ShoppingCart, hijos: [
+            { id: 'categorias', label: 'Categorias' },
+            { id: 'formasPago', label: 'Formas de pago' },
+        ]}
+    ]},
+    { titulo: 'Reportes', items: [
+        { id: 'analisis', label: 'Análisis', icono: ChartBar, hijos: [
+            { id: 'diagnostico',  label: 'Diagnóstico' },
+            { id: 'prescriptiva', label: 'Prescriptiva' },
+        ]},
+        { id: 'exportar', label: 'Exportar a Excel', icono: Table },
+    ]},
     { titulo: 'Negocio', items: [
         { id: 'negocio', label: 'Datos del negocio',  icono: Storefront },
         { id: 'modelo', label: 'Modelo de negocio', icono: Cube },
@@ -44,6 +50,9 @@ const PANELES = {
     imagen: Imagen,
     categorias: Categorias,
     formasPago: FormasPago,
+    diagnostico: Diagnostico,
+    prescriptiva: Prescriptiva,
+    exportar: Exportar,
     negocio: Negocio,
     modelo: ModeloNegocio,
     alphima: Alphima,

@@ -1,6 +1,8 @@
 const db = require('../../database/db');
 const { randomUUID } = require('crypto');
 
+const { registrarMov } = require('./inventario_controller');
+
 const txt = (v) => String(v ?? '').trim().slice(0, 40);
 
 const etiquetaVariante = (v) =>
@@ -22,7 +24,6 @@ function recalcularStock(productoId) {
         WHERE id = @id`).run({ id: productoId });
 }
 
-// Un código de barras no puede repetirse entre productos y variantes
 function codigoEnUso(codigo, { productoId = null, varianteId = null } = {}) {
     if (!codigo) return false;
     const enProd = db.prepare('SELECT 1 FROM productos WHERE codigo_barra = ? AND deleted_at IS NULL AND id IS NOT ?').get(codigo, productoId);
@@ -30,14 +31,13 @@ function codigoEnUso(codigo, { productoId = null, varianteId = null } = {}) {
     return !!(enProd || enVar);
 }
 
-// Sincroniza la lista completa (llamar dentro de una transacción)
 function guardarVariantes(productoId, lista) {
     const conservar = new Set(lista.filter(v => v.id).map(v => v.id));
 
-    // primero se eliminan las que ya no vienen (así no chocan con las nuevas)
     for (const e of getVariantes(productoId)) {
         if (!conservar.has(e.id)) {
             db.prepare(`UPDATE producto_variantes SET deleted_at = CURRENT_TIMESTAMP, activo = 0, codigo_barra = NULL WHERE id = ?`).run(e.id);
+            if (e.stock) registrarMov({ productoId, varianteId: e.id, tipo: 'ajuste', cantidad: -e.stock, saldo: 0, referencia: 'Talla eliminada' });
         }
     }
 
@@ -45,6 +45,7 @@ function guardarVariantes(productoId, lista) {
                             VALUES (?,?,?,?,?,?,?)`);
     const upd = db.prepare(`UPDATE producto_variantes SET talla=?, color=?, codigo_barra=?, stock=?, precio_venta=?, updated_at=CURRENT_TIMESTAMP
                             WHERE id=? AND producto_id=?`);
+    const previa = db.prepare('SELECT stock FROM producto_variantes WHERE id = ? AND producto_id = ?');
 
     for (const raw of lista) {
         const talla = txt(raw.talla);
@@ -59,8 +60,17 @@ function guardarVariantes(productoId, lista) {
         if (codigoEnUso(codigo, { productoId, varianteId: raw.id ?? null }))
             throw new Error(`El código ${codigo} ya lo usa otro producto o talla.`);
 
-        if (raw.id) upd.run(talla, color, codigo, stock, precio, raw.id, productoId);
-        else        ins.run(randomUUID(), productoId, talla, color, codigo, stock, precio);
+        if (raw.id) {
+            const antes = previa.get(raw.id, productoId);
+            upd.run(talla, color, codigo, stock, precio, raw.id, productoId);
+            if (antes && antes.stock !== stock)
+                registrarMov({ productoId, varianteId: raw.id, tipo: 'ajuste', cantidad: stock - antes.stock, saldo: stock, referencia: 'Edición de producto' });
+        } else {
+            const nuevoId = randomUUID();
+            ins.run(nuevoId, productoId, talla, color, codigo, stock, precio);
+            if (stock > 0)
+                registrarMov({ productoId, varianteId: nuevoId, tipo: 'inicial', cantidad: stock, saldo: stock, referencia: 'Talla nueva' });
+        }
     }
 
     recalcularStock(productoId);

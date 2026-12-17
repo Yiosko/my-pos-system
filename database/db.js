@@ -209,4 +209,37 @@ db.prepare(`
   )
 `).run();
 
+// ! INVENTARIO
+
+db.prepare(`
+  CREATE TABLE IF NOT EXISTS movimientos_inventario (
+    id TEXT PRIMARY KEY NOT NULL,
+    producto_id TEXT NOT NULL,
+    variante_id TEXT,
+    tipo TEXT NOT NULL,              -- inicial | venta | ajuste
+    cantidad REAL NOT NULL,          -- + entra, - sale
+    saldo REAL NOT NULL,             -- stock después del movimiento
+    referencia TEXT,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (producto_id) REFERENCES productos(id)
+  )
+`).run();
+db.prepare('CREATE INDEX IF NOT EXISTS ix_mov_prod ON movimientos_inventario(producto_id, created_at)').run();
+
+db.prepare(`
+  INSERT INTO movimientos_inventario (id, producto_id, variante_id, tipo, cantidad, saldo, referencia)
+  SELECT lower(hex(randomblob(16))), p.id, NULL, 'inicial', p.stock, p.stock, 'Inicio del kardex'
+  FROM productos p
+  WHERE p.deleted_at IS NULL AND p.tiene_variantes = 0 AND p.stock > 0
+    AND NOT EXISTS (SELECT 1 FROM movimientos_inventario m WHERE m.producto_id = p.id)
+`).run();
+
+db.prepare(`
+  INSERT INTO movimientos_inventario (id, producto_id, variante_id, tipo, cantidad, saldo, referencia)
+  SELECT lower(hex(randomblob(16))), v.producto_id, v.id, 'inicial', v.stock, v.stock, 'Inicio del kardex'
+  FROM producto_variantes v
+  WHERE v.deleted_at IS NULL AND v.stock > 0
+    AND NOT EXISTS (SELECT 1 FROM movimientos_inventario m WHERE m.variante_id = v.id)
+`).run();
+
 module.exports = db;

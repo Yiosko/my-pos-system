@@ -11,6 +11,7 @@ const { registroTurnosIPC } = require('../backend/ipc/turnos_ipc');
 const { registroConfigEmpresaIPC } = require('../backend/ipc/configEmpresa_ipc');
 const { registroRespaldoIPC } = require('../backend/ipc/respaldo_ipc');
 const { registroCategoriasIPC } = require('../backend/ipc/categorias_ipc');
+const { registroReportesIPC } = require('../backend/ipc/reportes_ipc');
 
 const { autoRespaldo } = require('../backend/controller/respaldo_controller');
 
@@ -46,6 +47,7 @@ function createWindow() {
   registroTurnosIPC();
   registroConfigEmpresaIPC();
   registroRespaldoIPC();
+  registroReportesIPC();
 
   /*
     ? CIERRE CARGAR BACKEND

@@ -61,5 +61,11 @@ contextBridge.exposeInMainWorld('api', {
     crearCategoria: (nombre) => ipcRenderer.invoke('categories:create', nombre),
     renombrarCategoria: (id, nombre) => ipcRenderer.invoke('categories:rename', id, nombre),
     eliminarCategoria: (id) => ipcRenderer.invoke('categories:delete', id),
+
+    // Reportes
+    getDiagnostico: (rango) => ipcRenderer.invoke('reportes:diagnostico', rango),
+    getPrescriptiva: () => ipcRenderer.invoke('reportes:prescriptiva'),
+    exportarVentas: (rango) => ipcRenderer.invoke('reportes:exportarVentas', rango),
+    exportarInventario: (rango) => ipcRenderer.invoke('reportes:exportarInventario', rango),
     
 });
