@@ -73,8 +73,20 @@ app.whenReady().then(() => {
   createWindow();
   autoRespaldo();
 
-  if (app.isPackaged) {
-      autoUpdater.checkForUpdatesAndNotify().catch(e => console.error('Actualización:', e.message));
-  }
+if (app.isPackaged) {
+  autoUpdater.logger = console;
+  autoUpdater.on('error', e => console.error('Updater:', e));
+  autoUpdater.on('update-downloaded', async (info) => {
+    const r = await dialog.showMessageBox({
+      type: 'info',
+      buttons: ['Reiniciar ahora', 'Después'],
+      defaultId: 0,
+      title: 'Actualización lista',
+      message: `AlphimaPos ${info.version} está lista para instalarse.`,
+    });
+    if (r.response === 0) autoUpdater.quitAndInstall();
+  });
+  autoUpdater.checkForUpdates().catch(e => console.error('Actualización:', e.message));
+}
 
 });
