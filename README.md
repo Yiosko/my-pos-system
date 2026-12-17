@@ -8,7 +8,8 @@
 
 ## VULNERABILIDADES
 
-### 📄[HAY VIRUS?](https://www.virustotal.com/gui/file/122636ac1fe6d5d992506f717a52e2629856f4e9c08728d467e8334c1d299992/details)
+### 📄[VALIDACIÓN VIRUS v1.2.0](https://www.virustotal.com/gui/file/122636ac1fe6d5d992506f717a52e2629856f4e9c08728d467e8334c1d299992/details)
+### 📄[VALIDACIÓN VIRUS v1.4.0](https://www.virustotal.com/gui/file/d23db6b263dd72c1d02b752089bcfde7e2c110838e28358320a8d39312f4c888/details)
 
 <p align="center">
   <img src="https://i.postimg.cc/xTLcx3zD/image.png" alt="Imagen">
