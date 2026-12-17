@@ -4,6 +4,7 @@ const { randomUUID } = require('crypto');
 const { paginar } = require('../utils/paginar');
 const { permiteDecimales, r3 } = require('../utils/unidades');
 const { getVariantes, guardarVariantes, codigoEnUso } = require('./variantes_controller');
+const { registrarMov } = require('./inventario_controller');
 
 function getProductsPage({ q, pagina, porPagina } = {}) {
     return paginar({ tabla: 'productos', columnas: ['nombre', 'codigo_barra', 'categoria'], orden: 'nombre', q, pagina, porPagina });
@@ -34,12 +35,18 @@ const crear = db.transaction((data) => {
       .run(id, p.nombre, p.descripcion, p.precio_venta, p.precio_compra, p.stock, p.unidad_medida, p.codigo_barra, p.imagen, p.categoria);
 
     if (Array.isArray(data.variantes)) guardarVariantes(id, data.variantes);
+
+    if (!data.variantes?.length && p.stock > 0)
+    registrarMov({ productoId: id, tipo: 'inicial', cantidad: p.stock, saldo: p.stock, referencia: 'Producto nuevo' });
+
     return getProducto(id);
 });
 
 const actualizar = db.transaction((id, data) => {
     const p = limpiar(data);
     if (codigoEnUso(p.codigo_barra, { productoId: id })) throw new Error('Ya existe un producto con ese código de barras');
+
+    const antes = db.prepare('SELECT stock FROM productos WHERE id = ? AND deleted_at IS NULL').get(id);
 
     const r = db.prepare(`UPDATE productos SET
                     nombre=?, descripcion=?, precio_venta=?, precio_compra=?, stock=?, unidad_medida=?, codigo_barra=?, imagen=?, categoria=?, updated_at=CURRENT_TIMESTAMP
@@ -48,7 +55,12 @@ const actualizar = db.transaction((id, data) => {
     if (r.changes === 0) throw new Error('Producto no encontrado');
 
     if (Array.isArray(data.variantes)) guardarVariantes(id, data.variantes);
-    return getProducto(id);
+
+    const despues = getProducto(id);
+    if (antes && !despues.tiene_variantes && despues.stock !== antes.stock)
+        registrarMov({ productoId: id, tipo: 'ajuste', cantidad: r3(despues.stock - antes.stock), saldo: despues.stock, referencia: 'Edición de producto' });
+    
+    return despues;
 });
 
 function getProducts (){

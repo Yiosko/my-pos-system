@@ -1,9 +1,11 @@
 const db = require('../../database/db');
 const { randomUUID } = require('crypto');
-const { turnoAbierto } = require('./turno_controller');
 const { permiteDecimales, r2, r3 } = require('../utils/unidades');
 
+const { registrarMov } = require('./inventario_controller');
 const { recalcularStock, etiquetaVariante } = require('./variantes_controller');
+const { turnoAbierto } = require('./turno_controller');
+
 
 const crearVenta = db.transaction(({clienteId, items, pago}) => {
     if(!items?.length) throw new Error('El carrito esta vacio');
@@ -85,8 +87,13 @@ const crearVenta = db.transaction(({clienteId, items, pago}) => {
             if (bajaVar.run(l.cantidad, l.varianteId, l.cantidad).changes === 0)
                 throw new Error(`Stock insuficiente: ${l.nombre} (${l.detalle})`);
             recalcularStock(l.id);
-        } else if (bajaStock.run(l.cantidad, l.id, l.cantidad).changes === 0) {
-            throw new Error(`Stock insuficiente: ${l.nombre}`);
+            const saldo = db.prepare('SELECT stock FROM producto_variantes WHERE id = ?').get(l.varianteId).stock;
+            registrarMov({ productoId: l.id, varianteId: l.varianteId, tipo: 'venta', cantidad: -l.cantidad, saldo, referencia: numero });
+        } else {
+            if (bajaStock.run(l.cantidad, l.id, l.cantidad).changes === 0)
+                throw new Error(`Stock insuficiente: ${l.nombre}`);
+            const saldo = db.prepare('SELECT stock FROM productos WHERE id = ?').get(l.id).stock;
+            registrarMov({ productoId: l.id, tipo: 'venta', cantidad: -l.cantidad, saldo, referencia: numero });
         }
         insProd.run(randomUUID(), ventaId, l.id, l.nombre, l.precio, l.cantidad, l.unidad, l.varianteId, l.detalle);
     }

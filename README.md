@@ -1,6 +1,6 @@
 # ALPHIMA POS
 
-### 📄[LINK DE DESCARGA v1.3.0](https://github.com/Yiosko/my-pos-system/releases/tag/v1.3.0)
+### 📄[LINK DE DESCARGA v1.4.0](https://github.com/Yiosko/my-pos-system/releases/tag/v1.4.0)
 
 <p align="center">
   <img src="https://i.postimg.cc/NFTKm6c1/image.png" alt="Imagen">
