@@ -69,12 +69,6 @@ function Prescriptiva() {
                 </button>
             </div>
 
-            <p className="text-sm text-gray-500 dark:text-gray-400">
-                Qué hacer según lo que vendiste en los últimos 30 días. Son reglas sencillas sobre tus ventas y tu stock,
-                no una predicción: úsalas como guía.
-                {hora && <> Análisis de las {hora.toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' })}.</>}
-            </p>
-
             <div className="flex flex-wrap gap-3 text-sm font-semibold">
                 <Contador clave="alta" n={d.resumen.alta} texto="urgentes" />
                 <Contador clave="media" n={d.resumen.media} texto="importantes" />

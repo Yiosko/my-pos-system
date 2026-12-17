@@ -52,7 +52,6 @@ function Diagnostico() {
     return (
         <section className="max-w-5xl flex flex-col gap-5">
             <h2 className="text-xl font-bold">Diagnóstico</h2>
-            <p className="text-sm text-gray-500 dark:text-gray-400">Qué pasó con tus ventas y por qué, comparado con el periodo anterior de la misma duración.</p>
 
             <div className="flex flex-wrap items-end gap-3">
                 <label className="text-sm font-semibold flex flex-col gap-1">Desde
