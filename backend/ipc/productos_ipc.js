@@ -1,10 +1,15 @@
 const { ipcMain } = require("electron");
 const { getProducts, createProduct, updateProduct, deleteProduct, getProductsPage, getProductByBarcode } = require('../controller/productos_controller');
 const { getVariantes } = require('../controller/variantes_controller');
+const { generarCodigo } = require('../controller/barcode_controller');
 
 const registroProductosIPC = () => {
     ipcMain.handle('product:getAll', () => {
         return getProducts();
+    })
+    
+    ipcMain.handle('barcode:generar', () => {
+        return generarCodigo();
     })
 
     ipcMain.handle('products:update', (event, id, data) => {

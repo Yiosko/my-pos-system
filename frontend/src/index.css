@@ -31,11 +31,17 @@
     }
 }
 
+#etiquetas { display: none; }
+
 @media print {
   body * { visibility: hidden; }
   #factura, #factura * { visibility: visible; }
   #factura * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   #factura { position: absolute; left: 0; top: 0; width: 80mm; }
+
+  body.imp-etiquetas > #root { display: none !important; }
+  body.imp-etiquetas #etiquetas { display: block; position: absolute; left: 0; top: 0; }
+  #etiquetas, #etiquetas * { visibility: visible; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
 
 :root { --borde: 1; }

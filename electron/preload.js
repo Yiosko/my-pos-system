@@ -4,6 +4,7 @@ contextBridge.exposeInMainWorld('api', {
 
     // productos
     getProducts: () => ipcRenderer.invoke('product:getAll'),
+    generarCodigo: () => ipcRenderer.invoke('barcode:generar'),
     updateProduct: (id, data) => ipcRenderer.invoke('products:update', id, data),
     deleteProduct: (id) => ipcRenderer.invoke('products:delete', id),
     createProduct: (data) => ipcRenderer.invoke('products:create', data),
@@ -26,7 +27,10 @@ contextBridge.exposeInMainWorld('api', {
     getTurnoAll: (datos) => ipcRenderer.invoke('turno:getAll', datos),
 
     // formas pago
-    getPayments: () => ipcRenderer.invoke('payments:getAll'),
+    getPaymentsAdmin: () => ipcRenderer.invoke('payments:getAdmin'),
+    createPayment: (data) => ipcRenderer.invoke('payments:create', data),
+    updatePayment: (id, data) => ipcRenderer.invoke('payments:update', id, data),
+    deletePayment: (id) => ipcRenderer.invoke('payments:delete', id),
 
     // ventas
     crearVenta: (datos) => ipcRenderer.invoke('venta:crear', datos),
@@ -51,5 +55,11 @@ contextBridge.exposeInMainWorld('api', {
     restaurarRespaldo:     () => ipcRenderer.invoke('backup:restaurar'),
     infoRespaldos:         () => ipcRenderer.invoke('backup:info'),
     abrirCarpetaRespaldos: () => ipcRenderer.invoke('backup:abrirCarpeta'),
+
+    // Categorias
+    getCategorias: () => ipcRenderer.invoke('categories:getAll'),
+    crearCategoria: (nombre) => ipcRenderer.invoke('categories:create', nombre),
+    renombrarCategoria: (id, nombre) => ipcRenderer.invoke('categories:rename', id, nombre),
+    eliminarCategoria: (id) => ipcRenderer.invoke('categories:delete', id),
     
 });

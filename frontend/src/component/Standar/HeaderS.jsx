@@ -59,7 +59,7 @@ function HeaderS({ isDark, toggleTheme }) {
 
                 <div className="flex items-center justify-end flex-1 gap-4">
                     <span className="text-xs font-mono text-gray-500 dark:text-gray-400">
-                        v1.2
+                        v1.3
                     </span>
                     <button
                         onClick={toggleTheme}

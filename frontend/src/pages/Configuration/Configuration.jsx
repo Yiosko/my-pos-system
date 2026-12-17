@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router";
-import { CaretLeft, CaretDown, PaintBrush, Monitor, Info, Storefront, Printer, Atom, Database, Cube } from "phosphor-react";
+import { CaretLeft, CaretDown, PaintBrush, Info, Storefront, Atom, Database, Cube, ShoppingCart } from "phosphor-react";
 
 import Temas from "../../component/Configuration/Temas";
 import Imagen from "../../component/Configuration/Imagen";
@@ -9,6 +9,8 @@ import Negocio from "../../component/Configuration/Negocio";
 import Alphima from "../../component/Configuration/Alphima";
 import Respaldo from "../../component/Configuration/Respaldo";
 import ModeloNegocio from "../../component/Configuration/ModeloNegocio";
+import Categorias from "../../component/Configuration/Categorias";
+import FormasPago from "../../component/Configuration/FormasPago";
 
 const SECCIONES = [
     { titulo: 'General', items: [
@@ -18,6 +20,16 @@ const SECCIONES = [
             { id: 'imagen',     label: 'Imagen' },
         ]}
     ]},
+    {
+        titulo: 'Operativo', items: [
+            {
+                id: 'ventas', label: 'Ventas', icono: ShoppingCart, hijos: [
+                    { id: 'categorias', label: 'Categorias' },
+                    { id: 'formasPago', label: 'Formas de pago' },
+                ]
+            }
+        ]
+    },
     { titulo: 'Negocio', items: [
         { id: 'negocio', label: 'Datos del negocio',  icono: Storefront },
         { id: 'modelo', label: 'Modelo de negocio', icono: Cube },
@@ -30,6 +42,8 @@ const PANELES = {
     temas: Temas,
     resolucion: Resolucion,
     imagen: Imagen,
+    categorias: Categorias,
+    formasPago: FormasPago,
     negocio: Negocio,
     modelo: ModeloNegocio,
     alphima: Alphima,
